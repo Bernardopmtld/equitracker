@@ -50,9 +50,19 @@ INSERT INTO trainer_athletes (trainer_id, athlete_id)
 VALUES ('<trainer-uuid>', '<athlete-uuid>');
 ```
 
-## Deploy
+## Deploy (GitHub Pages)
 
-The repo includes GitHub Actions workflows for static hosting (GitHub Pages). Push to `main` and enable Pages on the repository, or host `index.html` on any CDN.
+Deployments run automatically when you push to **`main`** (workflow: `.github/workflows/static.yml`).
+
+1. In GitHub: **Settings → Pages → Build and deployment** → Source: **GitHub Actions**.
+2. Merge your feature branch into `main` and push.
+3. After the workflow finishes, the site is live at:
+   - `https://<your-username>.github.io/equitracker/` (project site), or
+   - `https://equitrack.io` if the `CNAME` DNS record points to GitHub Pages.
+
+**Supabase auth:** In the [Supabase dashboard](https://supabase.com/dashboard) → **Authentication → URL configuration**, add your site URL and redirect URLs (e.g. `https://bernardopmtld.github.io/equitracker/**` and your custom domain).
+
+For frontend work, edit `index.html`, `styles.css`, and `app.js`, push to `main`, and wait ~1 minute for the deploy workflow.
 
 ## File layout
 
