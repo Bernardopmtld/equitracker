@@ -176,10 +176,13 @@ window.addEventListener('load', () => {
     return;
   }
 
-  const sb = supabase.createClient(
-    'https://hrahcqyaczhnlodacmen.supabase.co',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhyYWhjcXlhY3pobmxvZGFjbWVuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzMzUyNDAsImV4cCI6MjA5NDkxMTI0MH0.QTNmKiWNiQZH1Ol3OeSyN20EPL5LcA9xxtSFjS4nXTk'
-  );
+  const cfg = window.EQUITRACK_CONFIG;
+  if (!cfg?.supabaseUrl || !cfg?.supabaseAnonKey) {
+    console.error('EquiTrack: missing config.js (supabaseUrl / supabaseAnonKey).');
+    return;
+  }
+
+  const sb = supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
 
   sb.auth.getSession().then(({ data: { session } }) => {
     if (session?.user) applySignedIn(session.user);
@@ -322,8 +325,85 @@ async function applySignedIn(user) {
   window._userProfile = { ...profile, id: user.id, email: user.email,
     name: profile?.full_name || name };
 
-  seedDemoSessions();
+  await loadUserSessions();
+}
+
+function getActiveSessionUserId() {
+  return viewingAthlete?.id || window._userProfile?.id;
+}
+
+function normalizeSession(row) {
+  return {
+    id: row.id,
+    horse: row.horse,
+    discipline: row.discipline,
+    duration: row.duration,
+    score: row.score,
+    rating: row.rating,
+    date: row.date,
+    notes: row.notes,
+  };
+}
+
+async function loadUserSessions() {
+  const userId = window._userProfile?.id;
+  if (!userId || !window._sb) return;
+
+  const { data, error } = await window._sb
+    .from('sessions')
+    .select('*')
+    .eq('user_id', userId)
+    .order('date', { ascending: false });
+
+  if (error) {
+    showToast('Error loading sessions');
+    return;
+  }
+
+  sessions = (data || []).map(normalizeSession);
+  renderSessionList();
   renderAthleteArea();
+  updateHeroPreview();
+}
+
+function renderSessionList() {
+  DOM.sessionList.innerHTML = '';
+  sessions.slice(0, 10).forEach(s => {
+    const item = document.createElement('div');
+    item.className = 'session-item';
+    const dLabel = new Date(s.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const stars = s.rating > 0 ? '★'.repeat(s.rating) + '☆'.repeat(5 - s.rating) : '—';
+    item.innerHTML = `<div><div class="s-horse">${escapeHtml(s.horse)}</div><div class="s-type">${escapeHtml(s.discipline)} · ${dLabel}</div></div><div class="s-right"><div class="s-duration">${s.duration} <span class="s-dur-unit">min</span></div><div class="s-stars">${stars}</div></div>`;
+    DOM.sessionList.appendChild(item);
+  });
+}
+
+function updateHeroPreview() {
+  const ridesEl = $('hero-stat-rides');
+  const scoreEl = $('hero-stat-score');
+  const hoursEl = $('hero-stat-hours');
+  if (!ridesEl) return;
+
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const thisMonth = sessions.filter(s => new Date(s.date + 'T12:00:00') >= monthStart);
+  const scored = thisMonth.filter(s => s.score !== null && s.score !== undefined);
+  const totalMins = thisMonth.reduce((a, s) => a + s.duration, 0);
+  const monthLabel = T[currentLang]['hero.thisMonth'] || 'this month';
+
+  ridesEl.innerHTML = `${thisMonth.length} <span class="stat-unit">${monthLabel}</span>`;
+  hoursEl.innerHTML = `${(totalMins / 60).toFixed(1)} <span class="stat-unit">hrs</span>`;
+  scoreEl.innerHTML = scored.length
+    ? `${(scored.reduce((a, s) => a + Number(s.score), 0) / scored.length).toFixed(0)} <span class="stat-unit">%</span>`
+    : `— <span class="stat-unit">%</span>`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function applySignedOut() {
@@ -334,6 +414,11 @@ function applySignedOut() {
   DOM.athleteLocked.style.display = '';
   DOM.athleteDash.style.display   = 'none';
   window._userProfile = null;
+  sessions = [];
+  DOM.sessionList.innerHTML = '';
+  Object.values(charts).forEach(c => c?.destroy?.());
+  charts = {};
+  updateHeroPreview();
   exitDashboard();
 }
 
@@ -439,8 +524,9 @@ async function dbLogSession() {
   btn.innerHTML = '<span class="spinner"></span>Saving…';
   $('db-form-msg').textContent = '';
 
+  const targetUserId = getActiveSessionUserId();
   const { error } = await window._sb.from('sessions').insert({
-    user_id: window._userProfile.id,
+    user_id: targetUserId,
     horse, discipline: disc, duration: dur, score,
     rating: dbRating || null, notes, date
   });
@@ -457,7 +543,10 @@ async function dbLogSession() {
     try { $('db-date').valueAsDate = new Date(); } catch(e) {}
     dbRating = 0;
     document.querySelectorAll('.db-star').forEach(b => b.classList.remove('active'));
-    await loadDbSessions();
+    await loadDbSessions(targetUserId);
+    if (!viewingAthlete && targetUserId === window._userProfile.id) {
+      await loadUserSessions();
+    }
     showPanel('overview', document.querySelector('.db-nav-item'));
   }
 }
@@ -635,11 +724,12 @@ async function deleteSession(id) {
   const row = $(`row-${id}`);
   if (row) { row.style.opacity = '0.4'; row.style.pointerEvents = 'none'; }
 
+  const ownerId = getActiveSessionUserId();
   const { error } = await window._sb
     .from('sessions')
     .delete()
     .eq('id', id)
-    .eq('user_id', window._userProfile.id);
+    .eq('user_id', ownerId);
 
   if (error) {
     showToast('❌ Could not delete session');
@@ -651,6 +741,12 @@ async function deleteSession(id) {
   showToast('🗑 Session removed');
   renderSessionTable();
   renderDbCharts();
+  if (!viewingAthlete && ownerId === window._userProfile?.id) {
+    sessions = sessions.filter(s => s.id !== id);
+    renderSessionList();
+    renderAthleteArea();
+    updateHeroPreview();
+  }
 }
 
 function showToast(msg) {
@@ -670,26 +766,64 @@ document.querySelectorAll('.star-btn').forEach(btn =>
 
 try { $('date').valueAsDate = new Date(); } catch(e) {}
 
-function logSession() {
+async function logSession() {
+  if (!window._userProfile) {
+    openModal('signin');
+    showToast(currentLang === 'pt' ? 'Entre para registrar um treino' : 'Sign in to log a session');
+    return;
+  }
+
   const horse = $('horse').value.trim();
   const disc  = $('discipline').value;
-  const dur   = parseInt($('duration').value);
+  const dur   = parseInt($('duration').value, 10);
   const score = parseFloat($('session-score').value) || null;
-  const date  = $('date').value || new Date().toISOString().slice(0,10);
-  if (!horse||!disc||!dur) { alert(T[currentLang]['tracker.logBtn']); return; }
+  const date  = $('date').value || new Date().toISOString().slice(0, 10);
+  const notes = $('notes').value.trim();
+  if (!horse || !disc || !dur) {
+    showToast(currentLang === 'pt' ? 'Preencha cavalo, modalidade e duração' : 'Fill in horse, discipline, and duration');
+    return;
+  }
 
-  sessions.unshift({ horse, discipline:disc, duration:dur, score, date, rating, id:Date.now() });
+  const btn = document.querySelector('#formContent .submit-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '…';
+  }
 
-  const item = document.createElement('div');
-  item.className = 'session-item';
-  const dLabel = new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-  const stars  = rating > 0 ? '★'.repeat(rating)+'☆'.repeat(5-rating) : '—';
-  item.innerHTML = `<div><div class="s-horse">${horse}</div><div class="s-type">${disc} · ${dLabel}</div></div><div class="s-right"><div class="s-duration">${dur} <span class="s-dur-unit">min</span></div><div class="s-stars">${stars}</div></div>`;
-  DOM.sessionList.prepend(item);
+  const { data, error } = await window._sb
+    .from('sessions')
+    .insert({
+      user_id: window._userProfile.id,
+      horse,
+      discipline: disc,
+      duration: dur,
+      score,
+      rating: rating || null,
+      notes: notes || null,
+      date,
+    })
+    .select()
+    .single();
 
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = T[currentLang]['tracker.logBtn'];
+  }
+
+  if (error) {
+    showToast(error.message);
+    return;
+  }
+
+  sessions.unshift(normalizeSession(data));
+  renderSessionList();
   DOM.formContent.style.display = 'none';
   DOM.successMsg.style.display  = 'block';
   renderAthleteArea();
+  updateHeroPreview();
+  if ($('dashboard-view')?.classList.contains('active')) {
+    await loadDbSessions();
+  }
 }
 
 function resetForm() {
@@ -728,7 +862,7 @@ function weekKey(dateStr) {
 }
 
 function renderAthleteArea() {
-  if (!sessions.length) {
+  if (!window._userProfile || !sessions.length) {
     DOM.athleteLocked.style.display = '';
     DOM.athleteDash.style.display   = 'none';
     return;
@@ -814,35 +948,6 @@ function renderAthleteArea() {
     borderColor:PALETTE.amber, backgroundColor:'rgba(232,148,58,0.1)',
     tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.amber
   }, { scales:{ ...baseOpts.scales, y:{ min:0, max:5, ticks:{ stepSize:1, font:{family:'DM Sans',size:11} } } } });
-}
-
-function seedDemoSessions() {
-  if (sessions.length) return;
-  const discs  = ['Dressage','Show jumping','Flatwork','Cross-country','Eventing'];
-  const horses = ['Bella','Thunder','Storm'];
-  const now    = new Date();
-
-  for (let daysAgo = 89; daysAgo >= 0; daysAgo -= 4) {
-    const d = new Date(now); d.setDate(d.getDate() - daysAgo);
-    const dateStr = d.toISOString().slice(0,10);
-    const disc    = discs[Math.floor(Math.random()*discs.length)];
-    const horse   = horses[Math.floor(Math.random()*horses.length)];
-    const dur     = 40 + Math.floor(Math.random()*50);
-    const r       = Math.ceil(Math.random()*5);
-    sessions.push({
-      horse, discipline:disc, duration:dur, date:dateStr, rating:r,
-      score: Math.random() > 0.35 ? +(60+Math.random()*25).toFixed(1) : null,
-      id: Date.now()-daysAgo*10000
-    });
-  }
-
-  sessions.slice(0,5).forEach(s => {
-    const item = document.createElement('div');
-    item.className = 'session-item';
-    const dLabel = new Date(s.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-    item.innerHTML = `<div><div class="s-horse">${s.horse}</div><div class="s-type">${s.discipline} · ${dLabel}</div></div><div class="s-right"><div class="s-duration">${s.duration} <span class="s-dur-unit">min</span></div><div class="s-stars">${'★'.repeat(s.rating)}</div></div>`;
-    DOM.sessionList.appendChild(item);
-  });
 }
 
 // ══════════════════════════════════════════════════════════════════
