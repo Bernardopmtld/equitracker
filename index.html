@@ -15,6 +15,9 @@
 <!-- CSS Stylesheet -->
 <link rel="stylesheet" href="styles.css">
 
+<!-- Supabase config (publishable keys) -->
+<script src="config.js"></script>
+
 <!-- CDN SDKs -->
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -131,9 +134,9 @@
       <div class="db-body">
         <p class="db-greeting"><span data-i18n="hero.dashGreeting"></span> <strong id="db-user-name">Rider</strong></p>
         <div class="stat-row">
-          <div class="stat-card"><div class="stat-label" data-i18n="hero.rides"></div><div class="stat-value">14 <span class="stat-unit" data-i18n="hero.thisMonth"></span></div></div>
-          <div class="stat-card"><div class="stat-label" data-i18n="hero.avgScore"></div><div class="stat-value">72 <span class="stat-unit">%</span></div></div>
-          <div class="stat-card"><div class="stat-label" data-i18n="hero.hours"></div><div class="stat-value">23 <span class="stat-unit">hrs</span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="hero.rides"></div><div class="stat-value" id="hero-stat-rides">0 <span class="stat-unit" data-i18n="hero.thisMonth"></span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="hero.avgScore"></div><div class="stat-value" id="hero-stat-score">— <span class="stat-unit">%</span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="hero.hours"></div><div class="stat-value" id="hero-stat-hours">0 <span class="stat-unit">hrs</span></div></div>
         </div>
         <div class="session-log">
           <div class="log-header" data-i18n="hero.recentSessions"></div>
