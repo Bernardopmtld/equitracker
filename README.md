@@ -56,9 +56,9 @@ Deployments run automatically when you push to **`main`** (workflow: `.github/wo
 
 1. In GitHub: **Settings → Pages → Build and deployment** → Source: **GitHub Actions**.
 2. Merge your feature branch into `main` and push.
-3. After the workflow finishes, the site is live at:
-   - `https://<your-username>.github.io/equitracker/` (project site), or
-   - `https://equitrack.io` if the `CNAME` DNS record points to GitHub Pages.
+3. After the workflow finishes, the site is live at **`https://bernardopmtld.github.io/equitracker/`**.
+
+4. Custom domain `equitrack.io`: DNS must point to GitHub Pages (not registrar parking). See [docs/custom-domain-dns.md](docs/custom-domain-dns.md) if the domain shows a blank page or `/lander`.
 
 **Supabase auth:** In the [Supabase dashboard](https://supabase.com/dashboard) → **Authentication → URL configuration**, add your site URL and redirect URLs (e.g. `https://bernardopmtld.github.io/equitracker/**` and your custom domain).
 
