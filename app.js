@@ -1,0 +1,892 @@
+// ══════════════════════════════════════════════════════════════════
+//  TRANSLATIONS
+// ══════════════════════════════════════════════════════════════════
+const T = {
+  en:{
+    'nav.features':'Features','nav.log':'Log a ride','nav.athlete':"Athlete's Area",
+    'nav.myArea':'My Area','nav.signin':'Sign in','nav.signout':'Sign out',
+    'modal.sub':'Your equestrian performance tracker',
+    'modal.signin':'Sign in','modal.signup':'Create account',
+    'modal.email':'Email','modal.password':'Password','modal.name':'Your name',
+    'modal.show':'Show','modal.hide':'Hide','modal.confirmPw':'Confirm password',
+    'modal.createBtn':'Create account',
+    'modal.emailErr':'Please enter a valid email.','modal.pwErr':'Please enter your password.',
+    'modal.nameErr':'Please enter your name.','modal.pwLenErr':'Password must be at least 8 characters.',
+    'modal.pwMatchErr':"Passwords don't match.",
+    'modal.noAccount':"No account yet? <span onclick=\"switchTab('signup')\">Create one free</span>",
+    'modal.hasAccount':"Already have an account? <span onclick=\"switchTab('signin')\">Sign in</span>",
+    'modal.confirmMsg':'✅ Account created! Check your email to confirm, then sign in.',
+    'modal.signinBtn':'Sign in','modal.signupBtn':'Create account',
+    'hero.badge':'🏆 Built for equestrian athletes',
+    'hero.h1':'Train smarter, <em>ride better</em>',
+    'hero.desc':'EquiTrack gives equestrian athletes a complete performance log — from daily rides and dressage scores to horse health and competition results.',
+    'hero.cta':'Get started free','hero.cta2':'See how it works',
+    'hero.dashGreeting':'Good morning,','hero.rides':'Rides',
+    'hero.thisMonth':'this month','hero.avgScore':'Avg score','hero.hours':'Hours',
+    'hero.recentSessions':'Recent sessions',
+    'features.eyebrow':'Everything you need','features.h2':'Tools built for the equestrian world',
+    'features.desc':'Whether you compete in dressage, show jumping, eventing, or trail riding, EquiTrack adapts to your training style.',
+    'features.f1title':'Session logging','features.f1desc':'Log every ride with duration, discipline, horse, gait work, notes, and a personal rating.',
+    'features.f2title':'Horse health tracker','features.f2desc':"Monitor each horse's health, shoeing schedule, vet visits, feed, and fitness level.",
+    'features.f3title':'Competition results','features.f3desc':"Record scores, placements, and judges' remarks from every competition.",
+    'features.f4title':'Performance analytics','features.f4desc':'Visualize trends across weeks and months. See which training types improve your scores.',
+    'features.f5title':'Goal setting','features.f5desc':'Set weekly ride targets, dressage score goals, or competition milestones.',
+    'features.f6title':'Coach sharing','features.f6desc':'Share your session logs and competition history with your trainer for faster feedback.',
+    'disc.eyebrow':'Supported disciplines','disc.h2':'Every equestrian discipline, covered',
+    'disc.desc':'EquiTrack is designed for all equestrian sports, with discipline-specific metrics and scoring.',
+    'disc.d1':'Dressage','disc.d2':'Show jumping','disc.d3':'Eventing',
+    'disc.d4':'Endurance','disc.d5':'Reining','disc.d6':'Cross-country',
+    'disc.d7':'Vaulting','disc.d8':'Trail riding','disc.d9':'Western pleasure',
+    'tracker.eyebrow':'Try it now','tracker.h2':'Log a ride in seconds',
+    'tracker.desc':'Fill in your session details and build your personal training history.',
+    'tracker.formTitle':'🐴 New session log','tracker.horse':'Horse name',
+    'tracker.discipline':'Discipline','tracker.select':'Select…',
+    'tracker.duration':'Duration (min)','tracker.score':'Score (%)','tracker.date':'Date',
+    'tracker.rating':'Session rating','tracker.notes':'Notes',
+    'tracker.logBtn':'Log this session →','tracker.successMsg':'Session logged!',
+    'tracker.successSub':'Your ride has been added to your training history.',
+    'tracker.logAnother':'Log another',
+    'athlete.eyebrow':'Performance insights','athlete.h2':"Athlete's Area",
+    'athlete.desc':'Track your evolution over time — rides, duration, scores, and discipline breakdown.',
+    'athlete.last30':'Last 30 days','athlete.last90':'Last 90 days',
+    'athlete.lastYear':'Last year','athlete.allTime':'All time',
+    'athlete.lockedTitle':'Your performance charts await',
+    'athlete.lockedSub':'Sign in and log your first session to see your evolution over time.',
+    'athlete.lockedCta':'Get started free',
+    'kpi.totalRides':'Total rides','kpi.sessions':'sessions',
+    'kpi.totalTime':'Total time','kpi.avgScore':'Avg score','kpi.avgRating':'Avg rating',
+    'chart.ridesOverTime':'Rides over time','chart.ridesOverTimeSub':'Sessions logged per week',
+    'chart.scoreEvolution':'Score evolution','chart.scoreEvolutionSub':'Avg competition score per session',
+    'chart.disciplineBreakdown':'Discipline breakdown','chart.disciplineBreakdownSub':'Sessions by discipline',
+    'chart.durationTrend':'Duration trend','chart.durationTrendSub':'Avg ride duration per week (min)',
+    'chart.ratingTrend':'Rating trend','chart.ratingTrendSub':'Self-assessed session quality over time',
+    'faq.eyebrow':'Common questions','faq.h2':'Questions about EquiTrack',
+    'faq.desc':'Everything you need to know about tracking your equestrian performance.',
+    'faq.q1':'Who is EquiTrack designed for?','faq.a1':'Any equestrian athlete — amateur or professional — who wants to track training progress, horse health, and competition performance.',
+    'faq.q2':'Can I track multiple horses?','faq.a2':'Yes. EquiTrack supports unlimited horses, each with their own health records, session logs, and performance history.',
+    'faq.q3':'Does EquiTrack work for dressage scoring?','faq.a3':'Absolutely. Log test marks by movement, track percentage scores, and monitor progression over time.',
+    'faq.q4':'Can I share logs with my trainer?','faq.a4':'Yes. Share read-only or collaborative access with your coach so they can review sessions and leave feedback.',
+    'faq.q5':'Is there a mobile app?','faq.a5':'EquiTrack is a progressive web app — works on any device and can be saved to your home screen.',
+    'faq.q6':'Is my data private and secure?','faq.a6':'All data is encrypted and private. Passwords are hashed by Supabase — never stored in plain text.',
+    'cta.h2':'Ready to ride smarter?','cta.desc':'Join equestrian athletes already using EquiTrack to train more intentionally and compete with confidence.',
+    'cta.btn':'Start tracking for free',
+    'footer.privacy':'Privacy','footer.terms':'Terms','footer.tagline':'Built for equestrian athletes worldwide',
+  },
+  pt:{
+    'nav.features':'Funcionalidades','nav.log':'Registrar treino','nav.athlete':'Área do Atleta',
+    'nav.myArea':'Minha Área','nav.signin':'Entrar','nav.signout':'Sair',
+    'modal.sub':'Seu rastreador de desempenho equestre',
+    'modal.signin':'Entrar','modal.signup':'Criar conta',
+    'modal.email':'E-mail','modal.password':'Senha','modal.name':'Seu nome',
+    'modal.show':'Ver','modal.hide':'Ocultar','modal.confirmPw':'Confirmar senha',
+    'modal.createBtn':'Criar conta',
+    'modal.emailErr':'Por favor, insira um e-mail válido.','modal.pwErr':'Por favor, insira sua senha.',
+    'modal.nameErr':'Por favor, insira seu nome.','modal.pwLenErr':'A senha deve ter pelo menos 8 caracteres.',
+    'modal.pwMatchErr':'As senhas não coincidem.',
+    'modal.noAccount':"Não tem conta? <span onclick=\"switchTab('signup')\">Crie uma gratuitamente</span>",
+    'modal.hasAccount':"Já tem conta? <span onclick=\"switchTab('signin')\">Entrar</span>",
+    'modal.confirmMsg':'✅ Conta criada! Verifique seu e-mail para confirmar e depois entre.',
+    'modal.signinBtn':'Entrar','modal.signupBtn':'Criar conta',
+    'hero.badge':'🏆 Feito para atletas de hipismo',
+    'hero.h1':'Treine melhor, <em>cavalque com excelência</em>',
+    'hero.desc':'O EquiTrack oferece aos atletas equestres um registro completo de desempenho — de treinos diários à saúde do cavalo e resultados de competição.',
+    'hero.cta':'Comece gratuitamente','hero.cta2':'Veja como funciona',
+    'hero.dashGreeting':'Bom dia,','hero.rides':'Treinos',
+    'hero.thisMonth':'este mês','hero.avgScore':'Nota média','hero.hours':'Horas',
+    'hero.recentSessions':'Sessões recentes',
+    'features.eyebrow':'Tudo que você precisa','features.h2':'Ferramentas para o mundo equestre',
+    'features.desc':'Seja adestramento, salto, três dias ou equitação de trilha, o EquiTrack se adapta ao seu estilo de treino.',
+    'features.f1title':'Registro de sessões','features.f1desc':'Registre cada treino com duração, modalidade, cavalo, notas e uma avaliação pessoal.',
+    'features.f2title':'Saúde do cavalo','features.f2desc':'Monitore a saúde de cada cavalo, ferrageamento, visitas veterinárias, alimentação e condicionamento.',
+    'features.f3title':'Resultados de competição','features.f3desc':'Registre notas, colocações e observações dos juízes de cada competição.',
+    'features.f4title':'Análise de desempenho','features.f4desc':'Visualize tendências ao longo de semanas e meses. Veja quais treinos melhoram suas notas.',
+    'features.f5title':'Definição de metas','features.f5desc':'Defina metas semanais de treino, notas de adestramento ou marcos de competição.',
+    'features.f6title':'Compartilhamento com treinador','features.f6desc':'Compartilhe seus registros com seu treinador para feedback mais rápido.',
+    'disc.eyebrow':'Modalidades suportadas','disc.h2':'Todas as modalidades equestres, cobertas',
+    'disc.desc':'O EquiTrack foi criado para todos os esportes equestres, com métricas e pontuações específicas por modalidade.',
+    'disc.d1':'Adestramento','disc.d2':'Salto','disc.d3':'Três dias',
+    'disc.d4':'Enduro','disc.d5':'Reining','disc.d6':'Cross-country',
+    'disc.d7':'Volteio','disc.d8':'Equitação de trilha','disc.d9':'Western pleasure',
+    'tracker.eyebrow':'Experimente agora','tracker.h2':'Registre um treino em segundos',
+    'tracker.desc':'Preencha os detalhes da sessão e construa seu histórico de treinos.',
+    'tracker.formTitle':'🐴 Nova sessão','tracker.horse':'Nome do cavalo',
+    'tracker.discipline':'Modalidade','tracker.select':'Selecione…',
+    'tracker.duration':'Duração (min)','tracker.score':'Nota (%)','tracker.date':'Data',
+    'tracker.rating':'Avaliação da sessão','tracker.notes':'Observações',
+    'tracker.logBtn':'Registrar sessão →','tracker.successMsg':'Sessão registrada!',
+    'tracker.successSub':'Seu treino foi adicionado ao seu histórico.',
+    'tracker.logAnother':'Registrar outra',
+    'athlete.eyebrow':'Insights de desempenho','athlete.h2':'Área do Atleta',
+    'athlete.desc':'Acompanhe sua evolução — treinos, duração, notas e distribuição por modalidade.',
+    'athlete.last30':'Últimos 30 dias','athlete.last90':'Últimos 90 dias',
+    'athlete.lastYear':'Último ano','athlete.allTime':'Todo o período',
+    'athlete.lockedTitle':'Seus gráficos de desempenho aguardam',
+    'athlete.lockedSub':'Entre e registre sua primeira sessão para ver sua evolução ao longo do tempo.',
+    'athlete.lockedCta':'Comece gratuitamente',
+    'kpi.totalRides':'Total de treinos','kpi.sessions':'sessões',
+    'kpi.totalTime':'Tempo total','kpi.avgScore':'Nota média','kpi.avgRating':'Avaliação média',
+    'chart.ridesOverTime':'Treinos ao longo do tempo','chart.ridesOverTimeSub':'Sessões registradas por semana',
+    'chart.scoreEvolution':'Evolução de notas','chart.scoreEvolutionSub':'Nota média de competição por sessão',
+    'chart.disciplineBreakdown':'Distribuição por modalidade','chart.disciplineBreakdownSub':'Sessões por modalidade',
+    'chart.durationTrend':'Tendência de duração','chart.durationTrendSub':'Duração média por semana (min)',
+    'chart.ratingTrend':'Tendência de avaliação','chart.ratingTrendSub':'Qualidade autoavaliada das sessões',
+    'faq.eyebrow':'Perguntas frequentes','faq.h2':'Dúvidas sobre o EquiTrack',
+    'faq.desc':'Tudo o que você precisa saber sobre como rastrear seu desempenho equestre.',
+    'faq.q1':'Para quem o EquiTrack foi criado?','faq.a1':'Para qualquer atleta equestre — amador ou profissional — que queira acompanhar seu progresso de treino, saúde do cavalo e desempenho em competições.',
+    'faq.q2':'Posso rastrear vários cavalos?','faq.a2':'Sim. O EquiTrack suporta cavalos ilimitados, cada um com seus próprios registros de saúde, sessões e histórico de desempenho.',
+    'faq.q3':'O EquiTrack funciona para pontuação de adestramento?','faq.a3':'Com certeza. Registre notas por movimento, acompanhe pontuações percentuais e monitore sua progressão ao longo do tempo.',
+    'faq.q4':'Posso compartilhar registros com meu treinador?','faq.a4':'Sim. Compartilhe acesso com seu técnico para que ele possa revisar as sessões e deixar feedback.',
+    'faq.q5':'Existe um aplicativo móvel?','faq.a5':'O EquiTrack é um aplicativo web progressivo — funciona em qualquer dispositivo e pode ser salvo na tela inicial.',
+    'faq.q6':'Meus dados são privados e seguros?','faq.a6':'Todos os dados são criptografados e privados. As senhas são tratadas pelo Supabase — nunca armazenadas em texto simples.',
+    'cta.h2':'Pronto para cavalgar melhor?','cta.desc':'Junte-se a atletas equestres que já usam o EquiTrack para treinar com mais inteligência e competir com confiança.',
+    'cta.btn':'Começar gratuitamente',
+    'footer.privacy':'Privacidade','footer.terms':'Termos','footer.tagline':'Feito para atletas equestres do mundo todo',
+  }
+};
+
+// ── Cached DOM refs ──────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const DOM = {
+  modal: $('authModal'), signinLi: $('nav-signin-li'), navUser: $('nav-user'),
+  navName: $('nav-name'), navInitials: $('nav-initials'), dbUserName: $('db-user-name'),
+  athleteBtn: $('nav-athlete-btn'), athleteLocked: $('athlete-locked'),
+  athleteDash: $('athlete-dashboard'), sessionList: $('sessionList'),
+  formContent: $('formContent'), successMsg: $('successMsg'),
+  kpiRides: $('kpi-rides'), kpiTime: $('kpi-time'), kpiScore: $('kpi-score'), kpiRating: $('kpi-rating'),
+};
+
+// ── App state ────────────────────────────────────────────────────
+let currentLang = 'en';
+let rating = 0;
+let sessions = [];       // in-memory session log
+let activePeriod = 30;
+let charts = {};         // Chart.js instances
+let authInitialized = false;
+
+// ── Chart palette ────────────────────────────────────────────────
+const PALETTE = { forest:'#2D4A3E', tan:'#C9A96E', blue:'#4A7FB5', amber:'#E8943A', green:'#4CAF50' };
+const DISC_COLORS = ['#2D4A3E','#C9A96E','#4A7FB5','#E8943A','#4CAF50','#9B7845','#3D6455','#6B6B6B'];
+
+// ══════════════════════════════════════════════════════════════════
+//  SUPABASE INITIALIZATION
+// ══════════════════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  if (typeof supabase === 'undefined' || typeof Chart === 'undefined') {
+    console.error('EquiTrack: CDN scripts failed to load. Check your network.');
+    return;
+  }
+
+  const sb = supabase.createClient(
+    'https://hrahcqyaczhnlodacmen.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhyYWhjcXlhY3pobmxvZGFjbWVuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzMzUyNDAsImV4cCI6MjA5NDkxMTI0MH0.QTNmKiWNiQZH1Ol3OeSyN20EPL5LcA9xxtSFjS4nXTk'
+  );
+
+  sb.auth.getSession().then(({ data: { session } }) => {
+    if (session?.user) applySignedIn(session.user);
+    authInitialized = true;
+  });
+
+  sb.auth.onAuthStateChange((event, session) => {
+    if (!authInitialized && event === 'INITIAL_SESSION') return;
+    if (session?.user) applySignedIn(session.user);
+    else applySignedOut();
+  });
+
+  window._sb = sb;
+});
+
+// ── Auth actions ─────────────────────────────────────────────────
+async function doSignUp() {
+  clearErrors();
+  const t = T[currentLang];
+  const name  = $('su-name').value.trim();
+  const email = $('su-email').value.trim().toLowerCase();
+  const pw    = $('su-pw').value;
+  const pw2   = $('su-pw2').value;
+  let valid = true;
+  if (!name)                                 { markErr('su-name','su-name-err');   valid=false; }
+  if (!email||!/\S+@\S+\.\S+/.test(email))   { markErr('su-email','su-email-err'); valid=false; }
+  if (pw.length < 8)                         { markErr('su-pw','su-pw-err');       valid=false; }
+  if (pw !== pw2)                            { markErr('su-pw2','su-pw2-err');     valid=false; }
+  if (!valid) return;
+
+  setBtnLoading('signup-btn', true);
+  const { error } = await window._sb.auth.signUp({ email, password: pw, options: { data: { full_name: name } } });
+  setBtnLoading('signup-btn', false);
+
+  if (error) showMsg('signup-msg', error.message, 'error');
+  else       showMsg('signup-msg', t['modal.confirmMsg'], 'success');
+}
+
+async function doSignIn() {
+  clearErrors();
+  const email = $('si-email').value.trim().toLowerCase();
+  const pw    = $('si-pw').value;
+  let valid = true;
+  if (!email||!/\S+@\S+\.\S+/.test(email)) { markErr('si-email','si-email-err'); valid=false; }
+  if (!pw)                                  { markErr('si-pw','si-pw-err');       valid=false; }
+  if (!valid) return;
+
+  setBtnLoading('signin-btn', true);
+  const { error } = await window._sb.auth.signInWithPassword({ email, password: pw });
+  setBtnLoading('signin-btn', false);
+
+  if (error) showMsg('signin-msg', error.message, 'error');
+}
+
+async function doSignOut() {
+  await window._sb.auth.signOut();
+}
+
+// ── UI helpers ───────────────────────────────────────────────────
+function showMsg(id, text, type) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = `auth-msg ${type} show`;
+}
+function markErr(inputId, errId) {
+  $(inputId)?.classList.add('err');
+  $(errId)?.classList.add('show');
+}
+function clearErrors() {
+  document.querySelectorAll('.field-error').forEach(el => el.classList.remove('show'));
+  document.querySelectorAll('.field input').forEach(el => el.classList.remove('err'));
+  document.querySelectorAll('.auth-msg').forEach(el => { el.classList.remove('show'); el.textContent=''; });
+}
+function setBtnLoading(btnId, loading) {
+  const btn = $(btnId);
+  const t = T[currentLang];
+  btn.disabled = loading;
+  btn.textContent = loading ? '…' : t[btnId === 'signin-btn' ? 'modal.signinBtn' : 'modal.signupBtn'];
+}
+
+// ── Modal ────────────────────────────────────────────────────────
+function openModal(tab) {
+  switchTab(tab || 'signin');
+  DOM.modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.querySelector(`#panel-${tab||'signin'} input`)?.focus(), 80);
+}
+function closeModal() { DOM.modal.classList.remove('open'); document.body.style.overflow = ''; }
+DOM.modal.addEventListener('click', e => { if (e.target === DOM.modal) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function switchTab(tab) {
+  ['signin','signup'].forEach(id => {
+    $(`tab-${id}`).classList.toggle('active', id === tab);
+    $(`panel-${id}`).classList.toggle('active', id === tab);
+  });
+  clearErrors();
+}
+
+// ── Password helpers ─────────────────────────────────────────────
+function togglePw(inputId, btn) {
+  const inp = $(inputId);
+  const t = T[currentLang];
+  const hidden = inp.type === 'password';
+  inp.type = hidden ? 'text' : 'password';
+  btn.textContent = hidden ? t['modal.hide'] : t['modal.show'];
+}
+
+const PW_LEVELS = [
+  { w:'25%', bg:'#C94F4F', txt:'Weak / Fraca' },
+  { w:'50%', bg:'#E8943A', txt:'Fair / Regular' },
+  { w:'75%', bg:'#C9A96E', txt:'Good / Boa' },
+  { w:'100%',bg:'#4CAF50', txt:'Strong / Forte' },
+];
+function checkStrength(pw) {
+  const wrap = $('pw-strength'), bar = $('pw-bar'), label = $('pw-label');
+  if (!pw) { wrap.classList.remove('show'); return; }
+  wrap.classList.add('show');
+  let score = (pw.length>=8)+((/[A-Z]/).test(pw))+((/[0-9]/).test(pw))+((/[^A-Za-z0-9]/).test(pw));
+  const lvl = PW_LEVELS[score-1] || PW_LEVELS[0];
+  bar.style.cssText = `width:${lvl.w};background:${lvl.bg}`;
+  label.textContent = lvl.txt; label.style.color = lvl.bg;
+}
+
+// ── Signed-in / signed-out state ────────────────────────────────
+async function applySignedIn(user) {
+  closeModal();
+  const name = user.user_metadata?.full_name || user.email.split('@')[0];
+  const first = name.split(' ')[0];
+  const initials = name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  DOM.signinLi.style.display   = 'none';
+  DOM.navUser.style.display    = 'flex';
+  DOM.athleteBtn.style.display = 'inline-flex';
+  DOM.navName.textContent      = first;
+  DOM.navInitials.textContent  = initials;
+  DOM.dbUserName.textContent   = first;
+
+  const { data: profile } = await window._sb
+    .from('profiles').select('role,full_name').eq('id', user.id).single();
+  window._userProfile = { ...profile, id: user.id, email: user.email,
+    name: profile?.full_name || name };
+
+  seedDemoSessions();
+  renderAthleteArea();
+}
+
+function applySignedOut() {
+  DOM.signinLi.style.display   = '';
+  DOM.navUser.style.display    = 'none';
+  DOM.athleteBtn.style.display = 'none';
+  DOM.dbUserName.textContent   = 'Rider';
+  DOM.athleteLocked.style.display = '';
+  DOM.athleteDash.style.display   = 'none';
+  window._userProfile = null;
+  exitDashboard();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════════════════════════
+let dbSessions   = [];   
+let dbActiveDays = 30;
+let dbCharts     = {};
+let dbRating     = 0;
+let viewingAthlete = null; 
+
+function enterDashboard() {
+  const profile = window._userProfile;
+  if (!profile) { openModal('signin'); return; }
+
+  $('main-view').classList.add('hidden');
+  $('dashboard-view').classList.add('active');
+  document.body.style.overflow = 'auto';
+
+  $('db-topbar-name').textContent = profile.name;
+  const roleLabel = { admin:'Admin', trainer:'Trainer', athlete:'Athlete' }[profile.role] || 'Athlete';
+  const badgeClass = { admin:'badge-admin', trainer:'badge-trainer', athlete:'badge-athlete' }[profile.role] || 'badge-athlete';
+  $('db-role-badge').textContent = roleLabel;
+  $('db-role-badge').className   = `db-role-badge ${badgeClass}`;
+
+  $('db-athletes-nav').style.display = (profile.role === 'admin' || profile.role === 'trainer') ? '' : 'none';
+
+  try { $('db-date').valueAsDate = new Date(); } catch(e) {}
+
+  if (!$('db-period-filters').dataset.bound) {
+    $('db-period-filters').dataset.bound = '1';
+    $('db-period-filters').querySelectorAll('.filter-btn').forEach(btn =>
+      btn.addEventListener('click', () => {
+        dbActiveDays = +btn.dataset.days;
+        $('db-period-filters').querySelectorAll('.filter-btn')
+          .forEach(b => b.classList.toggle('active', b === btn));
+        renderDbCharts();
+      })
+    );
+  }
+
+  if (!$('panel-add').dataset.bound) {
+    $('panel-add').dataset.bound = '1';
+    document.querySelectorAll('.db-star').forEach(btn =>
+      btn.addEventListener('click', () => {
+        dbRating = +btn.dataset.val;
+        document.querySelectorAll('.db-star').forEach(b =>
+          b.classList.toggle('active', +b.dataset.val <= dbRating));
+      })
+    );
+  }
+
+  showPanel('overview', document.querySelector('.db-nav-item'));
+  loadDbSessions();
+}
+
+function exitDashboard() {
+  $('main-view').classList.remove('hidden');
+  $('dashboard-view').classList.remove('active');
+  viewingAthlete = null;
+}
+
+function showPanel(name, btn) {
+  document.querySelectorAll('.db-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.db-nav-item').forEach(b => b.classList.remove('active'));
+  $(`panel-${name}`)?.classList.add('active');
+  btn?.classList.add('active');
+  if (name === 'athletes') loadAthletes();
+}
+
+async function loadDbSessions(userId) {
+  const targetId = userId || window._userProfile?.id;
+  if (!targetId) return;
+
+  const { data, error } = await window._sb
+    .from('sessions')
+    .select('*')
+    .eq('user_id', targetId)
+    .order('date', { ascending: false });
+
+  if (error) { showToast('Error loading sessions'); return; }
+  dbSessions = data || [];
+  renderDbCharts();
+  renderSessionTable();
+}
+
+async function dbLogSession() {
+  const horse = $('db-horse').value.trim();
+  const disc  = $('db-discipline').value;
+  const dur   = parseInt($('db-duration').value);
+  const score = parseFloat($('db-score').value) || null;
+  const date  = $('db-date').value;
+  const notes = $('db-notes').value.trim();
+
+  if (!horse || !disc || !dur || !date) {
+    $('db-form-msg').textContent = 'Please fill in horse, discipline, duration and date.';
+    return;
+  }
+
+  const btn = $('db-submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Saving…';
+  $('db-form-msg').textContent = '';
+
+  const { error } = await window._sb.from('sessions').insert({
+    user_id: window._userProfile.id,
+    horse, discipline: disc, duration: dur, score,
+    rating: dbRating || null, notes, date
+  });
+
+  btn.disabled = false;
+  btn.textContent = 'Log session →';
+
+  if (error) {
+    $('db-form-msg').textContent = error.message;
+  } else {
+    showToast('✅ Session saved!');
+    ['db-horse','db-discipline','db-score','db-notes'].forEach(id => { $(id).value=''; });
+    $('db-duration').value='';
+    try { $('db-date').valueAsDate = new Date(); } catch(e) {}
+    dbRating = 0;
+    document.querySelectorAll('.db-star').forEach(b => b.classList.remove('active'));
+    await loadDbSessions();
+    showPanel('overview', document.querySelector('.db-nav-item'));
+  }
+}
+
+function renderSessionTable() {
+  const tbody = $('db-session-tbody');
+  const empty = $('db-sessions-empty');
+  const table = $('db-session-table');
+
+  if (!dbSessions.length) {
+    empty.style.display = ''; table.style.display = 'none'; return;
+  }
+  empty.style.display = 'none'; table.style.display = '';
+  tbody.innerHTML = dbSessions.map(s => `
+    <tr id="row-${s.id}">
+      <td>${new Date(s.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</td>
+      <td><strong>${s.horse}</strong></td>
+      <td>${s.discipline}</td>
+      <td>${s.duration} min</td>
+      <td>${s.score !== null ? `<span class="score-pill">${s.score}%</span>` : '—'}</td>
+      <td>${s.rating ? '★'.repeat(s.rating)+'☆'.repeat(5-s.rating) : '—'}</td>
+      <td><button class="btn-delete-session" onclick="deleteSession('${s.id}')" aria-label="Delete session" title="Delete">🗑</button></td>
+    </tr>`).join('');
+}
+
+async function loadAthletes() {
+  const grid = $('athlete-list-grid');
+  grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⏳</div><div class="empty-state-msg">Loading…</div></div>';
+
+  const profile = window._userProfile;
+  let query;
+
+  if (profile.role === 'admin') {
+    const { data } = await window._sb
+      .from('profiles').select('id,full_name,role')
+      .neq('id', profile.id);
+    query = data;
+  } else if (profile.role === 'trainer') {
+    const { data } = await window._sb
+      .from('trainer_athletes')
+      .select('athlete_id, profiles!trainer_athletes_athlete_id_fkey(id,full_name,role)')
+      .eq('trainer_id', profile.id);
+    query = data?.map(r => r.profiles) || [];
+  }
+
+  if (!query?.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><div class="empty-state-msg">No athletes found</div><div class="empty-state-sub">Athletes will appear here once assigned in Supabase.</div></div>';
+    return;
+  }
+
+  const counts = await Promise.all(query.map(async a => {
+    const { count } = await window._sb
+      .from('sessions').select('*', { count:'exact', head:true }).eq('user_id', a.id);
+    return count || 0;
+  }));
+
+  grid.innerHTML = query.map((a, i) => {
+    const initials = (a.full_name||'?').split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+    const roleLabel = { admin:'Admin', trainer:'Trainer', athlete:'Athlete' }[a.role]||'Athlete';
+    return `<div class="athlete-card" onclick="viewAthlete('${a.id}','${(a.full_name||'').replace(/'/g,"\\'")}','${a.role}')">
+      <div class="athlete-avatar">${initials}</div>
+      <div class="athlete-card-name">${a.full_name || 'Unknown'}</div>
+      <div class="athlete-card-email">${roleLabel}</div>
+      <div class="athlete-card-meta">${counts[i]} session${counts[i]!==1?'s':''}</div>
+    </div>`;
+  }).join('');
+}
+
+async function viewAthlete(id, name, role) {
+  viewingAthlete = { id, name };
+  const initials = name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  $('viewing-avatar').textContent = initials;
+  $('viewing-name').textContent   = name;
+  $('viewing-email').textContent  = { admin:'Admin', trainer:'Trainer', athlete:'Athlete' }[role]||'Athlete';
+  $('viewing-header').style.display = '';
+  $('overview-title').textContent = `${name}'s Dashboard`;
+  $('overview-sub').textContent   = 'Viewing this athlete\'s training data';
+
+  showPanel('overview', document.querySelector('.db-nav-item'));
+  await loadDbSessions(id);
+}
+
+function clearViewingAthlete() {
+  viewingAthlete = null;
+  $('viewing-header').style.display = 'none';
+  $('overview-title').textContent = 'My Dashboard';
+  $('overview-sub').textContent   = 'Your training at a glance';
+  loadDbSessions();
+  showPanel('athletes', document.querySelectorAll('.db-nav-item')[3]);
+}
+
+function dbFilteredSessions() {
+  if (dbActiveDays === 0) return dbSessions;
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - dbActiveDays);
+  return dbSessions.filter(s => new Date(s.date+'T12:00:00') >= cutoff);
+}
+
+function renderDbCharts() {
+  const fs = dbFilteredSessions();
+
+  const totalMins = fs.reduce((a,s)=>a+s.duration,0);
+  const scored    = fs.filter(s=>s.score!==null);
+  const rated     = fs.filter(s=>s.rating);
+  $('db-kpi-rides').textContent  = fs.length;
+  $('db-kpi-time').textContent   = (totalMins/60).toFixed(1);
+  $('db-kpi-score').textContent  = scored.length ? (scored.reduce((a,s)=>a+s.score,0)/scored.length).toFixed(1) : '—';
+  $('db-kpi-rating').textContent = rated.length  ? (rated.reduce((a,s)=>a+s.rating,0)/rated.length).toFixed(1)  : '—';
+
+  if (!fs.length) return;
+
+  const weekMap = {};
+  fs.forEach(s => {
+    const d = new Date(s.date+'T12:00:00');
+    d.setDate(d.getDate()-((d.getDay()+6)%7));
+    const w = d.toISOString().slice(0,10);
+    if (!weekMap[w]) weekMap[w]={count:0,totalDur:0,scores:[],ratings:[]};
+    weekMap[w].count++;
+    weekMap[w].totalDur+=s.duration;
+    if (s.score!==null) weekMap[w].scores.push(s.score);
+    if (s.rating)       weekMap[w].ratings.push(s.rating);
+  });
+  const weeks  = Object.keys(weekMap).sort();
+  const labels = weeks.map(w=>new Date(w+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}));
+  const avg = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : null;
+
+  const base = {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{bodyFont:{family:'DM Sans'}, titleFont:{family:'DM Sans'}} },
+    scales:{ x:{grid:{display:false}, ticks:{font:{family:'DM Sans',size:11}, maxRotation:45}},
+              y:{grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{family:'DM Sans',size:11}}} }
+  };
+
+  function mkC(key, type, id, ds, extra={}) {
+    if (dbCharts[key]) dbCharts[key].destroy();
+    dbCharts[key] = new Chart($(id), {
+      type, data:{labels, datasets:[ds]},
+      options:{...base,...extra, scales:{...base.scales,...(extra.scales||{})}}
+    });
+  }
+
+  mkC('rides','bar','db-chartRides',{
+    data:weeks.map(w=>weekMap[w].count),
+    backgroundColor:PALETTE.forest, borderRadius:6, borderSkipped:false
+  });
+  mkC('score','line','db-chartScore',{
+    spanGaps:true, data:weeks.map(w=>avg(weekMap[w].scores)?.toFixed(1)??null),
+    borderColor:PALETTE.tan, backgroundColor:'rgba(201,169,110,0.1)',
+    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.tan
+  });
+  mkC('dur','line','db-chartDur',{
+    data:weeks.map(w=>(weekMap[w].totalDur/weekMap[w].count).toFixed(0)),
+    borderColor:PALETTE.blue, backgroundColor:'rgba(74,127,181,0.1)',
+    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.blue
+  });
+  mkC('rating','line','db-chartRating',{
+    spanGaps:true, data:weeks.map(w=>avg(weekMap[w].ratings)?.toFixed(1)??null),
+    borderColor:PALETTE.amber, backgroundColor:'rgba(232,148,58,0.1)',
+    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.amber
+  },{ scales:{...base.scales, y:{min:0,max:5,ticks:{stepSize:1,font:{family:'DM Sans',size:11}}}} });
+
+  if (dbCharts.disc) dbCharts.disc.destroy();
+  const discMap = fs.reduce((acc,s)=>{ acc[s.discipline]=(acc[s.discipline]||0)+1; return acc; },{});
+  dbCharts.disc = new Chart($('db-chartDisc'),{
+    type:'doughnut',
+    data:{ labels:Object.keys(discMap), datasets:[{ data:Object.values(discMap), backgroundColor:DISC_COLORS, borderWidth:2, borderColor:'#fff' }] },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'right', labels:{ font:{family:'DM Sans',size:12}, boxWidth:12 } } } }
+  });
+}
+
+async function deleteSession(id) {
+  if (!confirm('Remove this session from your log?')) return;
+
+  const row = $(`row-${id}`);
+  if (row) { row.style.opacity = '0.4'; row.style.pointerEvents = 'none'; }
+
+  const { error } = await window._sb
+    .from('sessions')
+    .delete()
+    .eq('id', id)
+    .eq('user_id', window._userProfile.id);
+
+  if (error) {
+    showToast('❌ Could not delete session');
+    if (row) { row.style.opacity = ''; row.style.pointerEvents = ''; }
+    return;
+  }
+
+  dbSessions = dbSessions.filter(s => s.id !== id);
+  showToast('🗑 Session removed');
+  renderSessionTable();
+  renderDbCharts();
+}
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+document.querySelectorAll('.star-btn').forEach(btn =>
+  btn.addEventListener('click', () => {
+    rating = +btn.dataset.val;
+    document.querySelectorAll('.star-btn').forEach(b =>
+      b.classList.toggle('active', +b.dataset.val <= rating));
+  })
+);
+
+try { $('date').valueAsDate = new Date(); } catch(e) {}
+
+function logSession() {
+  const horse = $('horse').value.trim();
+  const disc  = $('discipline').value;
+  const dur   = parseInt($('duration').value);
+  const score = parseFloat($('session-score').value) || null;
+  const date  = $('date').value || new Date().toISOString().slice(0,10);
+  if (!horse||!disc||!dur) { alert(T[currentLang]['tracker.logBtn']); return; }
+
+  sessions.unshift({ horse, discipline:disc, duration:dur, score, date, rating, id:Date.now() });
+
+  const item = document.createElement('div');
+  item.className = 'session-item';
+  const dLabel = new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  const stars  = rating > 0 ? '★'.repeat(rating)+'☆'.repeat(5-rating) : '—';
+  item.innerHTML = `<div><div class="s-horse">${horse}</div><div class="s-type">${disc} · ${dLabel}</div></div><div class="s-right"><div class="s-duration">${dur} <span class="s-dur-unit">min</span></div><div class="s-stars">${stars}</div></div>`;
+  DOM.sessionList.prepend(item);
+
+  DOM.formContent.style.display = 'none';
+  DOM.successMsg.style.display  = 'block';
+  renderAthleteArea();
+}
+
+function resetForm() {
+  ['horse','discipline','session-score','notes'].forEach(id => { $(id).value=''; });
+  $('duration').value='';
+  try { $('date').valueAsDate = new Date(); } catch(e) {}
+  rating = 0;
+  document.querySelectorAll('.star-btn').forEach(b => b.classList.remove('active'));
+  DOM.formContent.style.display = 'block';
+  DOM.successMsg.style.display  = 'none';
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  ATHLETE'S AREA
+// ══════════════════════════════════════════════════════════════════
+document.querySelectorAll('#period-filters .filter-btn').forEach(btn =>
+  btn.addEventListener('click', () => {
+    activePeriod = +btn.dataset.days;
+    document.querySelectorAll('#period-filters .filter-btn').forEach(b =>
+      b.classList.toggle('active', b === btn));
+    renderAthleteArea();
+  })
+);
+
+function filteredSessions() {
+  if (activePeriod === 0) return sessions;
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - activePeriod);
+  return sessions.filter(s => new Date(s.date+'T12:00:00') >= cutoff);
+}
+
+function weekKey(dateStr) {
+  const d = new Date(dateStr+'T12:00:00');
+  d.setDate(d.getDate() - ((d.getDay()+6)%7));
+  return d.toISOString().slice(0,10);
+}
+
+function renderAthleteArea() {
+  if (!sessions.length) {
+    DOM.athleteLocked.style.display = '';
+    DOM.athleteDash.style.display   = 'none';
+    return;
+  }
+  DOM.athleteLocked.style.display = 'none';
+  DOM.athleteDash.style.display   = 'block';
+
+  const fs = filteredSessions();
+
+  const totalMins = fs.reduce((a,s)=>a+s.duration, 0);
+  const scored    = fs.filter(s=>s.score!==null);
+  const rated     = fs.filter(s=>s.rating>0);
+  DOM.kpiRides.textContent  = fs.length;
+  DOM.kpiTime.textContent   = (totalMins/60).toFixed(1);
+  DOM.kpiScore.textContent  = scored.length ? (scored.reduce((a,s)=>a+s.score,0)/scored.length).toFixed(1) : '—';
+  DOM.kpiRating.textContent = rated.length  ? (rated.reduce((a,s)=>a+s.rating,0)/rated.length).toFixed(1)  : '—';
+
+  const weekMap = {};
+  fs.forEach(s => {
+    const w = weekKey(s.date);
+    if (!weekMap[w]) weekMap[w] = { count:0, totalDur:0, scores:[], ratings:[] };
+    weekMap[w].count++;
+    weekMap[w].totalDur += s.duration;
+    if (s.score!==null) weekMap[w].scores.push(s.score);
+    if (s.rating>0)     weekMap[w].ratings.push(s.rating);
+  });
+  const weeks = Object.keys(weekMap).sort();
+  const labels = weeks.map(w =>
+    new Date(w+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+  );
+
+  function avg(arr) { return arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : null; }
+
+  const baseOpts = {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{bodyFont:{family:'DM Sans'}, titleFont:{family:'DM Sans'}} },
+    scales:{
+      x:{grid:{display:false}, ticks:{font:{family:'DM Sans',size:11}, maxRotation:45}},
+      y:{grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{family:'DM Sans',size:11}}}
+    }
+  };
+
+  function mkChart(key, type, canvasId, datasetCfg, extraOpts={}) {
+    if (charts[key]) { charts[key].destroy(); }
+    charts[key] = new Chart($(canvasId), {
+      type, data:{ labels, datasets:[datasetCfg] },
+      options:{ ...baseOpts, ...extraOpts,
+        scales:{ ...baseOpts.scales, ...(extraOpts.scales||{}) }
+      }
+    });
+  }
+
+  mkChart('ridesOverTime','bar','chartRidesOverTime',{
+    label:'Sessions', data:weeks.map(w=>weekMap[w].count),
+    backgroundColor:PALETTE.forest, borderRadius:6, borderSkipped:false
+  });
+
+  mkChart('score','line','chartScore',{
+    label:'Avg Score %', spanGaps:true,
+    data:weeks.map(w=>avg(weekMap[w].scores)?.toFixed(1)??null),
+    borderColor:PALETTE.tan, backgroundColor:'rgba(201,169,110,0.1)',
+    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.tan
+  });
+
+  if (charts.discipline) charts.discipline.destroy();
+  const discMap = fs.reduce((acc,s)=>{ acc[s.discipline]=(acc[s.discipline]||0)+1; return acc; },{});
+  charts.discipline = new Chart($('chartDiscipline'),{
+    type:'doughnut',
+    data:{ labels:Object.keys(discMap), datasets:[{ data:Object.values(discMap), backgroundColor:DISC_COLORS, borderWidth:2, borderColor:'#fff' }] },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'right', labels:{ font:{family:'DM Sans',size:12}, boxWidth:12 } } } }
+  });
+
+  mkChart('duration','line','chartDuration',{
+    label:'Avg Duration', data:weeks.map(w=>(weekMap[w].totalDur/weekMap[w].count).toFixed(0)),
+    borderColor:PALETTE.blue, backgroundColor:'rgba(74,127,181,0.1)',
+    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.blue
+  });
+
+  mkChart('rating','line','chartRating',{
+    label:'Avg Rating', spanGaps:true,
+    data:weeks.map(w=>avg(weekMap[w].ratings)?.toFixed(1)??null),
+    borderColor:PALETTE.amber, backgroundColor:'rgba(232,148,58,0.1)',
+    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.amber
+  }, { scales:{ ...baseOpts.scales, y:{ min:0, max:5, ticks:{ stepSize:1, font:{family:'DM Sans',size:11} } } } });
+}
+
+function seedDemoSessions() {
+  if (sessions.length) return;
+  const discs  = ['Dressage','Show jumping','Flatwork','Cross-country','Eventing'];
+  const horses = ['Bella','Thunder','Storm'];
+  const now    = new Date();
+
+  for (let daysAgo = 89; daysAgo >= 0; daysAgo -= 4) {
+    const d = new Date(now); d.setDate(d.getDate() - daysAgo);
+    const dateStr = d.toISOString().slice(0,10);
+    const disc    = discs[Math.floor(Math.random()*discs.length)];
+    const horse   = horses[Math.floor(Math.random()*horses.length)];
+    const dur     = 40 + Math.floor(Math.random()*50);
+    const r       = Math.ceil(Math.random()*5);
+    sessions.push({
+      horse, discipline:disc, duration:dur, date:dateStr, rating:r,
+      score: Math.random() > 0.35 ? +(60+Math.random()*25).toFixed(1) : null,
+      id: Date.now()-daysAgo*10000
+    });
+  }
+
+  sessions.slice(0,5).forEach(s => {
+    const item = document.createElement('div');
+    item.className = 'session-item';
+    const dLabel = new Date(s.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    item.innerHTML = `<div><div class="s-horse">${s.horse}</div><div class="s-type">${s.discipline} · ${dLabel}</div></div><div class="s-right"><div class="s-duration">${s.duration} <span class="s-dur-unit">min</span></div><div class="s-stars">${'★'.repeat(s.rating)}</div></div>`;
+    DOM.sessionList.appendChild(item);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  LANGUAGE
+// ══════════════════════════════════════════════════════════════════
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+  $('lang-en').classList.toggle('active', lang==='en');
+  $('lang-pt').classList.toggle('active', lang==='pt');
+  applyTranslations();
+}
+
+function applyTranslations() {
+  const t = T[currentLang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = t[el.dataset.i18n];
+    if (v !== undefined) el.textContent = v;
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const v = t[el.dataset.i18nHtml];
+    if (v !== undefined) el.innerHTML = v;
+  });
+}
+
+// Initialize Translations on Load
+applyTranslations();
+
+// ── Bind functions to window scope for HTML inline execution ──
+window.switchTab = switchTab;
+window.togglePw = togglePw;
+window.checkStrength = checkStrength;
+window.doSignUp = doSignUp;
+window.doSignIn = doSignIn;
+window.doSignOut = doSignOut;
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.enterDashboard = enterDashboard;
+window.exitDashboard = exitDashboard;
+window.showPanel = showPanel;
+window.clearViewingAthlete = clearViewingAthlete;
+window.dbLogSession = dbLogSession;
+window.deleteSession = deleteSession;
+window.logSession = logSession;
+window.resetForm = resetForm;
+window.setLang = setLang;
+window.viewAthlete = viewAthlete;

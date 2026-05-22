@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EquiTrack — Horse Riding Athlete Tracker</title>
+<meta name="description" content="EquiTrack: the all-in-one performance tracker for equestrian athletes. Log rides, monitor horse health, track competition results, and improve your riding.">
+<meta name="keywords" content="equestrian tracker, horse riding performance, equestrian athlete, dressage tracker, show jumping tracker, rastreador equestre, desempenho hipismo">
+<meta property="og:title" content="EquiTrack — Equestrian Athlete Tracker">
+<meta property="og:description" content="Track your riding sessions, monitor your horse's health, and reach your competition goals.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://equitrack.app">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsActivityLocation","name":"EquiTrack","description":"Equestrian athlete performance tracker","url":"https://equitrack.app"}</script>
+
+<!-- CSS Stylesheet -->
+<link rel="stylesheet" href="styles.css">
+
+<!-- CDN SDKs -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<!-- Main JavaScript -->
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal" role="dialog" aria-modal="true" aria-labelledby="modal-logo">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+    <div class="modal-logo" id="modal-logo">🐴 EquiTrack</div>
+    <p class="modal-sub" data-i18n="modal.sub"></p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tab-signin" onclick="switchTab('signin')" data-i18n="modal.signin"></button>
+      <button class="modal-tab" id="tab-signup" onclick="switchTab('signup')" data-i18n="modal.signup"></button>
+    </div>
+    <!-- SIGN IN -->
+    <div class="auth-panel active" id="panel-signin">
+      <div class="auth-msg error" id="signin-msg"></div>
+      <div class="field">
+        <label for="si-email" data-i18n="modal.email"></label>
+        <input type="email" id="si-email" placeholder="you@email.com" autocomplete="email">
+        <div class="field-error" id="si-email-err" data-i18n="modal.emailErr"></div>
+      </div>
+      <div class="field">
+        <label for="si-pw" data-i18n="modal.password"></label>
+        <div class="pw-wrap">
+          <input type="password" id="si-pw" autocomplete="current-password">
+          <button class="pw-toggle" onclick="togglePw('si-pw',this)" type="button" data-i18n="modal.show"></button>
+        </div>
+        <div class="field-error" id="si-pw-err" data-i18n="modal.pwErr"></div>
+      </div>
+      <button class="auth-btn" id="signin-btn" onclick="doSignIn()" data-i18n="modal.signinBtn"></button>
+      <p class="auth-switch" data-i18n-html="modal.noAccount"></p>
+    </div>
+    <!-- SIGN UP -->
+    <div class="auth-panel" id="panel-signup">
+      <div class="auth-msg error" id="signup-msg"></div>
+      <div class="field">
+        <label for="su-name" data-i18n="modal.name"></label>
+        <input type="text" id="su-name" autocomplete="name">
+        <div class="field-error" id="su-name-err" data-i18n="modal.nameErr"></div>
+      </div>
+      <div class="field">
+        <label for="su-email" data-i18n="modal.email"></label>
+        <input type="email" id="su-email" placeholder="you@email.com" autocomplete="email">
+        <div class="field-error" id="su-email-err" data-i18n="modal.emailErr"></div>
+      </div>
+      <div class="field">
+        <label for="su-pw" data-i18n="modal.password"></label>
+        <div class="pw-wrap">
+          <input type="password" id="su-pw" autocomplete="new-password" oninput="checkStrength(this.value)">
+          <button class="pw-toggle" onclick="togglePw('su-pw',this)" type="button" data-i18n="modal.show"></button>
+        </div>
+        <div class="pw-strength" id="pw-strength"><div class="pw-bar-bg"><div class="pw-bar" id="pw-bar"></div></div><div class="pw-label" id="pw-label"></div></div>
+        <div class="field-error" id="su-pw-err" data-i18n="modal.pwLenErr"></div>
+      </div>
+      <div class="field">
+        <label for="su-pw2" data-i18n="modal.confirmPw"></label>
+        <div class="pw-wrap">
+          <input type="password" id="su-pw2" autocomplete="new-password">
+          <button class="pw-toggle" onclick="togglePw('su-pw2',this)" type="button" data-i18n="modal.show"></button>
+        </div>
+        <div class="field-error" id="su-pw2-err" data-i18n="modal.pwMatchErr"></div>
+      </div>
+      <button class="auth-btn" id="signup-btn" onclick="doSignUp()" data-i18n="modal.signupBtn"></button>
+      <p class="auth-switch" data-i18n-html="modal.hasAccount"></p>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav aria-label="Main navigation">
+  <a href="#" class="logo"><div class="logo-icon" aria-hidden="true">🐴</div>EquiTrack</a>
+  <ul class="nav-links">
+    <li><a href="#features" data-i18n="nav.features"></a></li>
+    <li><a href="#tracker" data-i18n="nav.log"></a></li>
+    <li><a href="#athlete" data-i18n="nav.athlete"></a></li>
+    <li id="nav-athlete-li"><a href="#" class="btn-athlete" id="nav-athlete-btn" onclick="enterDashboard();return false;" data-i18n="nav.myArea"></a></li>
+    <li id="nav-signin-li"><button class="btn-nav" onclick="openModal('signin')" data-i18n="nav.signin"></button></li>
+    <li class="nav-user" id="nav-user">
+      <div class="nav-initials" id="nav-initials" aria-hidden="true"></div>
+      <span class="nav-name" id="nav-name"></span>
+      <button class="btn-signout" onclick="doSignOut()" data-i18n="nav.signout"></button>
+    </li>
+    <li><div class="lang-toggle" role="group" aria-label="Language / Idioma">
+      <button class="lang-btn active" id="lang-en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="lang-pt" onclick="setLang('pt')">PT</button>
+    </div></li>
+  </ul>
+</nav>
+
+<div id="main-view">
+<main>
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <div>
+      <div class="hero-badge" data-i18n="hero.badge"></div>
+      <h1 id="hero-heading" data-i18n-html="hero.h1"></h1>
+      <p class="hero-desc" data-i18n="hero.desc"></p>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="openModal('signup')" data-i18n="hero.cta"></button>
+        <a href="#features" class="btn-secondary" data-i18n="hero.cta2"></a>
+      </div>
+    </div>
+    <div class="dashboard-preview" role="img" aria-label="EquiTrack dashboard preview">
+      <div class="db-header"><div class="db-dot"></div><div class="db-dot"></div><div class="db-dot"></div><span class="db-title">EquiTrack</span></div>
+      <div class="db-body">
+        <p class="db-greeting"><span data-i18n="hero.dashGreeting"></span> <strong id="db-user-name">Rider</strong></p>
+        <div class="stat-row">
+          <div class="stat-card"><div class="stat-label" data-i18n="hero.rides"></div><div class="stat-value">14 <span class="stat-unit" data-i18n="hero.thisMonth"></span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="hero.avgScore"></div><div class="stat-value">72 <span class="stat-unit">%</span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="hero.hours"></div><div class="stat-value">23 <span class="stat-unit">hrs</span></div></div>
+        </div>
+        <div class="session-log">
+          <div class="log-header" data-i18n="hero.recentSessions"></div>
+          <div class="log-item"><div class="log-dot dot-green"></div><div class="log-info"><div class="log-name">Morning dressage — Bella</div><div class="log-meta">Today · 60 min</div></div><div class="log-score">★ 4.5</div></div>
+          <div class="log-item"><div class="log-dot dot-amber"></div><div class="log-info"><div class="log-name">Jump course — Thunder</div><div class="log-meta">Yesterday · 45 min</div></div><div class="log-score">★ 3.0</div></div>
+          <div class="log-item"><div class="log-dot dot-blue"></div><div class="log-info"><div class="log-name">Flatwork — Bella</div><div class="log-meta">Mon · 75 min</div></div><div class="log-score">★ 5.0</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features" aria-labelledby="features-heading">
+    <p class="section-eyebrow" data-i18n="features.eyebrow"></p>
+    <h2 id="features-heading" data-i18n="features.h2"></h2>
+    <p class="section-desc" data-i18n="features.desc"></p>
+    <div class="features-grid">
+      <article class="feature-card"><div class="feature-icon">📋</div><h3 class="feature-title" data-i18n="features.f1title"></h3><p class="feature-desc" data-i18n="features.f1desc"></p></article>
+      <article class="feature-card"><div class="feature-icon">🐴</div><h3 class="feature-title" data-i18n="features.f2title"></h3><p class="feature-desc" data-i18n="features.f2desc"></p></article>
+      <article class="feature-card"><div class="feature-icon">🏆</div><h3 class="feature-title" data-i18n="features.f3title"></h3><p class="feature-desc" data-i18n="features.f3desc"></p></article>
+      <article class="feature-card"><div class="feature-icon">📈</div><h3 class="feature-title" data-i18n="features.f4title"></h3><p class="feature-desc" data-i18n="features.f4desc"></p></article>
+      <article class="feature-card"><div class="feature-icon">🎯</div><h3 class="feature-title" data-i18n="features.f5title"></h3><p class="feature-desc" data-i18n="features.f5desc"></p></article>
+      <article class="feature-card"><div class="feature-icon">👤</div><h3 class="feature-title" data-i18n="features.f6title"></h3><p class="feature-desc" data-i18n="features.f6desc"></p></article>
+    </div>
+  </section>
+
+  <!-- DISCIPLINES -->
+  <section class="disciplines" aria-labelledby="disc-heading">
+    <p class="section-eyebrow" data-i18n="disc.eyebrow"></p>
+    <h2 id="disc-heading" data-i18n="disc.h2"></h2>
+    <p class="disc-desc" data-i18n="disc.desc"></p>
+    <div class="disc-grid" role="list">
+      <span class="disc-pill" role="listitem" data-i18n="disc.d1"></span>
+      <span class="disc-pill" role="listitem" data-i18n="disc.d2"></span>
+      <span class="disc-pill" role="listitem" data-i18n="disc.d3"></span>
+      <span class="disc-pill" role="listitem" data-i18n="disc.d4"></span>
+      <span class="disc-pill" role="listitem" data-i18n="disc.d5"></span>
+      <span class="disc-pill" role="listitem" data-i18n="disc.d6"></span>
+      <span class="disc-pill" role="listitem" data-i18n="disc.d7"></span>
+      <span class="disc-pill" role="listitem" data-i18n="disc.d8"></span>
+      <span class="disc-pill" role="listitem" data-i18n="disc.d9"></span>
+    </div>
+  </section>
+
+  <!-- TRACKER -->
+  <section class="tracker-section" id="tracker" aria-labelledby="tracker-heading">
+    <div>
+      <p class="section-eyebrow" data-i18n="tracker.eyebrow"></p>
+      <h2 id="tracker-heading" data-i18n="tracker.h2"></h2>
+      <p class="section-desc" data-i18n="tracker.desc"></p>
+      <div class="session-list" id="sessionList" aria-live="polite"></div>
+    </div>
+    <div class="log-form">
+      <div id="formContent">
+        <p class="form-title" data-i18n="tracker.formTitle"></p>
+        <div class="form-row">
+          <div class="form-group"><label for="horse" data-i18n="tracker.horse"></label><input type="text" id="horse" autocomplete="off"></div>
+          <div class="form-group">
+            <label for="discipline" data-i18n="tracker.discipline"></label>
+            <select id="discipline">
+              <option value="" data-i18n="tracker.select"></option>
+              <option data-i18n="disc.d1"></option>
+              <option data-i18n="disc.d2"></option>
+              <option data-i18n="disc.d3"></option>
+              <option>Flatwork</option>
+              <option data-i18n="disc.d6"></option>
+              <option data-i18n="disc.d8"></option>
+              <option data-i18n="disc.d5"></option>
+              <option data-i18n="disc.d4"></option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="duration" data-i18n="tracker.duration"></label><input type="number" id="duration" placeholder="60" min="5" max="300"></div>
+          <div class="form-group"><label for="session-score" data-i18n="tracker.score"></label><input type="number" id="session-score" placeholder="68" min="0" max="100"></div>
+        </div>
+        <div class="form-group"><label for="date" data-i18n="tracker.date"></label><input type="date" id="date"></div>
+        <div class="form-group">
+          <label data-i18n="tracker.rating"></label>
+          <div class="rating-row" role="group" aria-label="Session rating">
+            <button class="star-btn" data-val="1" aria-label="1 star">★</button>
+            <button class="star-btn" data-val="2" aria-label="2 stars">★</button>
+            <button class="star-btn" data-val="3" aria-label="3 stars">★</button>
+            <button class="star-btn" data-val="4" aria-label="4 stars">★</button>
+            <button class="star-btn" data-val="5" aria-label="5 stars">★</button>
+          </div>
+        </div>
+        <div class="form-group"><label for="notes" data-i18n="tracker.notes"></label><textarea id="notes"></textarea></div>
+        <button class="submit-btn" onclick="logSession()" data-i18n="tracker.logBtn"></button>
+      </div>
+      <div class="log-success" id="successMsg">
+        <div class="success-icon">🏇</div>
+        <div class="success-msg" data-i18n="tracker.successMsg"></div>
+        <div class="success-sub" data-i18n="tracker.successSub"></div>
+        <button class="submit-btn" style="margin-top:1.5rem" onclick="resetForm()" data-i18n="tracker.logAnother"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATHLETE'S AREA -->
+  <section class="athlete-area" id="athlete" aria-labelledby="athlete-heading">
+    <div class="athlete-area-header">
+      <div>
+        <p class="section-eyebrow" data-i18n="athlete.eyebrow"></p>
+        <h2 id="athlete-heading" data-i18n="athlete.h2"></h2>
+        <p class="section-desc" style="margin-bottom:0" data-i18n="athlete.desc"></p>
+      </div>
+      <div class="filter-row" id="period-filters">
+        <button class="filter-btn active" data-days="30" data-i18n="athlete.last30"></button>
+        <button class="filter-btn" data-days="90" data-i18n="athlete.last90"></button>
+        <button class="filter-btn" data-days="365" data-i18n="athlete.lastYear"></button>
+        <button class="filter-btn" data-days="0" data-i18n="athlete.allTime"></button>
+      </div>
+    </div>
+    <div class="athlete-locked" id="athlete-locked">
+      <div class="athlete-locked-icon">📊</div>
+      <div class="athlete-locked-msg" data-i18n="athlete.lockedTitle"></div>
+      <div class="athlete-locked-sub" data-i18n="athlete.lockedSub"></div>
+      <button class="btn-primary" onclick="openModal('signup')" data-i18n="athlete.lockedCta"></button>
+    </div>
+    <div id="athlete-dashboard" style="display:none">
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.totalRides"></div><div class="kpi-value" id="kpi-rides">0</div><div class="kpi-unit" data-i18n="kpi.sessions"></div></div>
+        <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.totalTime"></div><div class="kpi-value" id="kpi-time">0</div><div class="kpi-unit">hrs</div></div>
+        <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.avgScore"></div><div class="kpi-value" id="kpi-score">—</div><div class="kpi-unit">%</div></div>
+        <div class="kpi-card"><div class="kpi-label" data-i18n="kpi.avgRating"></div><div class="kpi-value" id="kpi-rating">—</div><div class="kpi-unit">/ 5 ★</div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card full-width"><div class="chart-title" data-i18n="chart.ridesOverTime"></div><div class="chart-sub" data-i18n="chart.ridesOverTimeSub"></div><div class="chart-canvas-wrap tall"><canvas id="chartRidesOverTime"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" data-i18n="chart.scoreEvolution"></div><div class="chart-sub" data-i18n="chart.scoreEvolutionSub"></div><div class="chart-canvas-wrap"><canvas id="chartScore"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" data-i18n="chart.disciplineBreakdown"></div><div class="chart-sub" data-i18n="chart.disciplineBreakdownSub"></div><div class="chart-canvas-wrap"><canvas id="chartDiscipline"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" data-i18n="chart.durationTrend"></div><div class="chart-sub" data-i18n="chart.durationTrendSub"></div><div class="chart-canvas-wrap"><canvas id="chartDuration"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" data-i18n="chart.ratingTrend"></div><div class="chart-sub" data-i18n="chart.ratingTrendSub"></div><div class="chart-canvas-wrap"><canvas id="chartRating"></canvas></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="seo-section" id="faq" aria-labelledby="faq-heading">
+    <p class="section-eyebrow" data-i18n="faq.eyebrow"></p>
+    <h2 id="faq-heading" data-i18n="faq.h2"></h2>
+    <p class="section-desc" style="max-width:520px;margin:0 auto 2.5rem" data-i18n="faq.desc"></p>
+    <div class="faq-grid">
+      <div class="faq-item"><p class="faq-q" data-i18n="faq.q1"></p><p class="faq-a" data-i18n="faq.a1"></p></div>
+      <div class="faq-item"><p class="faq-q" data-i18n="faq.q2"></p><p class="faq-a" data-i18n="faq.a2"></p></div>
+      <div class="faq-item"><p class="faq-q" data-i18n="faq.q3"></p><p class="faq-a" data-i18n="faq.a3"></p></div>
+      <div class="faq-item"><p class="faq-q" data-i18n="faq.q4"></p><p class="faq-a" data-i18n="faq.a4"></p></div>
+      <div class="faq-item"><p class="faq-q" data-i18n="faq.q5"></p><p class="faq-a" data-i18n="faq.a5"></p></div>
+      <div class="faq-item"><p class="faq-q" data-i18n="faq.q6"></p><p class="faq-a" data-i18n="faq.a6"></p></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" aria-labelledby="cta-heading">
+    <h2 id="cta-heading" data-i18n="cta.h2"></h2>
+    <p class="cta-desc" data-i18n="cta.desc"></p>
+    <button class="btn-cta" onclick="openModal('signup')" data-i18n="cta.btn"></button>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 EquiTrack &nbsp;·&nbsp; <a href="#" data-i18n="footer.privacy"></a> &nbsp;·&nbsp; <a href="#" data-i18n="footer.terms"></a> &nbsp;·&nbsp; <span data-i18n="footer.tagline"></span></p>
+</footer>
+</div><!-- /#main-view -->
+
+<!-- ══════════════════════════════════════════════════
+     DASHBOARD VIEW
+══════════════════════════════════════════════════ -->
+<div id="dashboard-view">
+
+  <!-- Top bar -->
+  <div class="db-topbar">
+    <div class="db-topbar-left">
+      <span class="db-topbar-logo">🐴 EquiTrack</span>
+      <span class="db-role-badge" id="db-role-badge"></span>
+    </div>
+    <div class="db-topbar-right">
+      <span style="color:rgba(255,255,255,.7);font-size:14px" id="db-topbar-name"></span>
+      <button class="btn-db-back" onclick="exitDashboard()">← Back to site</button>
+      <button class="btn-db-logout" onclick="doSignOut()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- Sidebar + main -->
+  <div class="db-layout">
+
+    <!-- Sidebar nav -->
+    <aside class="db-sidebar" role="navigation" aria-label="Dashboard navigation">
+      <div class="db-sidebar-section">
+        <div class="db-sidebar-label">Overview</div>
+        <button class="db-nav-item active" onclick="showPanel('overview',this)">
+          <span class="db-nav-icon">📊</span> Overview
+        </button>
+        <button class="db-nav-item" onclick="showPanel('sessions',this)">
+          <span class="db-nav-icon">📋</span> Session log
+        </button>
+        <button class="db-nav-item" onclick="showPanel('add',this)">
+          <span class="db-nav-icon">➕</span> Log a session
+        </button>
+      </div>
+      <!-- Admin / trainer only -->
+      <div class="db-sidebar-section" id="db-athletes-nav" style="display:none">
+        <div class="db-sidebar-label">Athletes</div>
+        <button class="db-nav-item" onclick="showPanel('athletes',this)">
+          <span class="db-nav-icon">👥</span> All athletes
+        </button>
+      </div>
+    </aside>
+
+    <!-- Panels -->
+    <div class="db-main">
+
+      <!-- ── OVERVIEW PANEL ── -->
+      <div class="db-panel active" id="panel-overview">
+        <div class="db-panel-title" id="overview-title">My Dashboard</div>
+        <div class="db-panel-sub" id="overview-sub">Your training at a glance</div>
+
+        <!-- Viewing-as banner (trainer/admin) -->
+        <div class="viewing-header" id="viewing-header" style="display:none">
+          <div class="viewing-avatar" id="viewing-avatar"></div>
+          <div>
+            <div class="viewing-name" id="viewing-name"></div>
+            <div class="viewing-email" id="viewing-email"></div>
+          </div>
+          <button class="btn-clear-athlete" onclick="clearViewingAthlete()">View all athletes</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-row" style="margin-bottom:1.5rem">
+          <div class="kpi-card"><div class="kpi-label">Total rides</div><div class="kpi-value" id="db-kpi-rides">0</div><div class="kpi-unit">sessions</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total time</div><div class="kpi-value" id="db-kpi-time">0</div><div class="kpi-unit">hrs</div></div>
+          <div class="kpi-card"><div class="kpi-label">Avg score</div><div class="kpi-value" id="db-kpi-score">—</div><div class="kpi-unit">%</div></div>
+          <div class="kpi-card"><div class="kpi-label">Avg rating</div><div class="kpi-value" id="db-kpi-rating">—</div><div class="kpi-unit">/ 5 ★</div></div>
+        </div>
+
+        <!-- Period filters -->
+        <div class="filter-row" style="margin-bottom:1.5rem" id="db-period-filters">
+          <button class="filter-btn active" data-days="30">Last 30 days</button>
+          <button class="filter-btn" data-days="90">Last 90 days</button>
+          <button class="filter-btn" data-days="365">Last year</button>
+          <button class="filter-btn" data-days="0">All time</button>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+          <div class="chart-card full-width"><div class="chart-title">Rides over time</div><div class="chart-sub">Sessions logged per week</div><div class="chart-canvas-wrap tall"><canvas id="db-chartRides"></canvas></div></div>
+          <div class="chart-card"><div class="chart-title">Score evolution</div><div class="chart-sub">Avg competition score per session</div><div class="chart-canvas-wrap"><canvas id="db-chartScore"></canvas></div></div>
+          <div class="chart-card"><div class="chart-title">Discipline breakdown</div><div class="chart-sub">Sessions by discipline</div><div class="chart-canvas-wrap"><canvas id="db-chartDisc"></canvas></div></div>
+          <div class="chart-card"><div class="chart-title">Duration trend</div><div class="chart-sub">Avg ride duration per week (min)</div><div class="chart-canvas-wrap"><canvas id="db-chartDur"></canvas></div></div>
+          <div class="chart-card"><div class="chart-title">Rating trend</div><div class="chart-sub">Self-assessed session quality</div><div class="chart-canvas-wrap"><canvas id="db-chartRating"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- ── SESSION LOG PANEL ── -->
+      <div class="db-panel" id="panel-sessions">
+        <div class="db-panel-title">Session log</div>
+        <div class="db-panel-sub">Full history of logged rides</div>
+        <div id="db-session-table-wrap">
+          <div class="empty-state" id="db-sessions-empty">
+            <div class="empty-state-icon">🐴</div>
+            <div class="empty-state-msg">No sessions yet</div>
+            <div class="empty-state-sub">Log your first ride to see it here.</div>
+          </div>
+          <table class="db-session-table" id="db-session-table" style="display:none">
+            <thead>
+              <tr>
+                <th>Date</th><th>Horse</th><th>Discipline</th>
+                <th>Duration</th><th>Score</th><th>Rating</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="db-session-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── ADD SESSION PANEL ── -->
+      <div class="db-panel" id="panel-add">
+        <div class="db-panel-title">Log a session</div>
+        <div class="db-panel-sub">Record a new training ride to your history</div>
+        <div style="background:#fff;border-radius:16px;padding:2rem;border:1px solid var(--border)">
+          <div class="db-form-grid">
+            <div class="db-field">
+              <label for="db-horse">Horse name</label>
+              <input type="text" id="db-horse" placeholder="e.g. Bella" autocomplete="off">
+            </div>
+            <div class="db-field">
+              <label for="db-discipline">Discipline</label>
+              <select id="db-discipline">
+                <option value="">Select…</option>
+                <option>Dressage</option><option>Show jumping</option><option>Eventing</option>
+                <option>Flatwork</option><option>Cross-country</option>
+                <option>Trail riding</option><option>Reining</option><option>Endurance</option>
+              </select>
+            </div>
+            <div class="db-field">
+              <label for="db-duration">Duration (min)</label>
+              <input type="number" id="db-duration" placeholder="60" min="5" max="300">
+            </div>
+            <div class="db-field">
+              <label for="db-score">Score (%)</label>
+              <input type="number" id="db-score" placeholder="e.g. 68" min="0" max="100">
+            </div>
+            <div class="db-field">
+              <label for="db-date">Date</label>
+              <input type="date" id="db-date">
+            </div>
+            <div class="db-field">
+              <label>Session rating</label>
+              <div class="db-star-row" role="group" aria-label="Session rating">
+                <button class="db-star" data-val="1">★</button>
+                <button class="db-star" data-val="2">★</button>
+                <button class="db-star" data-val="3">★</button>
+                <button class="db-star" data-val="4">★</button>
+                <button class="db-star" data-val="5">★</button>
+              </div>
+            </div>
+            <div class="db-field full">
+              <label for="db-notes">Notes</label>
+              <textarea id="db-notes" rows="3" placeholder="What went well? What to work on?"></textarea>
+            </div>
+          </div>
+          <div style="margin-top:1.5rem;display:flex;align-items:center;gap:1rem">
+            <button class="btn-db-submit" id="db-submit-btn" onclick="dbLogSession()">Log session →</button>
+            <span id="db-form-msg" style="font-size:13px;color:var(--muted)"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ATHLETES PANEL (admin / trainer) ── -->
+      <div class="db-panel" id="panel-athletes">
+        <div class="db-panel-title" id="athletes-panel-title">All athletes</div>
+        <div class="db-panel-sub" id="athletes-panel-sub">Click an athlete to view their dashboard</div>
+        <div class="athlete-list-grid" id="athlete-list-grid">
+          <div class="empty-state">
+            <div class="empty-state-icon">👥</div>
+            <div class="empty-state-msg">Loading athletes…</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.db-main -->
+  </div><!-- /.db-layout -->
+</div><!-- /#dashboard-view -->
+
+</body>
+</html>
