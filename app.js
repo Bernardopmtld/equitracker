@@ -5,6 +5,7 @@ const T = {
   en:{
     'nav.features':'Features','nav.log':'Log a ride','nav.athlete':"Athlete's Area",
     'nav.myArea':'My Area','nav.signin':'Sign in','nav.signout':'Sign out',
+    'theme.dark':'Switch to dark mode','theme.light':'Switch to light mode',
     'modal.sub':'Your equestrian performance tracker',
     'modal.signin':'Sign in','modal.signup':'Create account',
     'modal.email':'Email','modal.password':'Password','modal.name':'Your name',
@@ -75,6 +76,7 @@ const T = {
   pt:{
     'nav.features':'Funcionalidades','nav.log':'Registrar treino','nav.athlete':'Área do Atleta',
     'nav.myArea':'Minha Área','nav.signin':'Entrar','nav.signout':'Sair',
+    'theme.dark':'Ativar modo escuro','theme.light':'Ativar modo claro',
     'modal.sub':'Seu rastreador de desempenho equestre',
     'modal.signin':'Entrar','modal.signup':'Criar conta',
     'modal.email':'E-mail','modal.password':'Senha','modal.name':'Seu nome',

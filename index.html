@@ -12,6 +12,14 @@
 <link rel="canonical" href="https://equitrack.app">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsActivityLocation","name":"EquiTrack","description":"Equestrian athlete performance tracker","url":"https://equitrack.app"}</script>
 
+<script>
+(function () {
+  var stored = localStorage.getItem('equitrack-theme');
+  var dark = stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+})();
+</script>
+
 <!-- CSS Stylesheet -->
 <link rel="stylesheet" href="styles.css">
 
@@ -108,6 +116,9 @@
       <div class="nav-initials" id="nav-initials" aria-hidden="true"></div>
       <span class="nav-name" id="nav-name"></span>
       <button class="btn-signout" onclick="doSignOut()" data-i18n="nav.signout"></button>
+    </li>
+    <li>
+      <button type="button" class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle theme">🌙</button>
     </li>
     <li><div class="lang-toggle" role="group" aria-label="Language / Idioma">
       <button class="lang-btn active" id="lang-en" onclick="setLang('en')">EN</button>
@@ -314,7 +325,8 @@
       <span class="db-role-badge" id="db-role-badge"></span>
     </div>
     <div class="db-topbar-right">
-      <span style="color:rgba(255,255,255,.7);font-size:14px" id="db-topbar-name"></span>
+      <button type="button" class="theme-toggle theme-toggle--on-dark" id="theme-toggle-db" onclick="toggleTheme()" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle theme">🌙</button>
+      <span class="db-topbar-name" id="db-topbar-name"></span>
       <button class="btn-db-back" onclick="exitDashboard()">← Back to site</button>
       <button class="btn-db-logout" onclick="doSignOut()">Sign out</button>
     </div>
@@ -416,7 +428,7 @@
       <div class="db-panel" id="panel-add">
         <div class="db-panel-title">Log a session</div>
         <div class="db-panel-sub">Record a new training ride to your history</div>
-        <div style="background:#fff;border-radius:16px;padding:2rem;border:1px solid var(--border)">
+        <div class="db-form-panel">
           <div class="db-form-grid">
             <div class="db-field">
               <label for="db-horse">Horse name</label>
