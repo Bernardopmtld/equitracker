@@ -168,6 +168,203 @@ let authInitialized = false;
 // ── Chart palette ────────────────────────────────────────────────
 const PALETTE = { forest:'#2D4A3E', tan:'#C9A96E', blue:'#4A7FB5', amber:'#E8943A', green:'#4CAF50' };
 const DISC_COLORS = ['#2D4A3E','#C9A96E','#4A7FB5','#E8943A','#4CAF50','#9B7845','#3D6455','#6B6B6B'];
+const THEME_KEY = 'equitrack-theme';
+
+// ══════════════════════════════════════════════════════════════════
+//  THEME
+// ══════════════════════════════════════════════════════════════════
+function getTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+
+function getStoredTheme() {
+  const stored = localStorage.getItem(THEME_KEY);
+  if (stored === 'dark' || stored === 'light') return stored;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function syncThemeToggles(theme) {
+  const dark = theme === 'dark';
+  const t = T[currentLang];
+  const label = dark ? t['theme.light'] : t['theme.dark'];
+  const icon = dark ? '☀️' : '🌙';
+  ['theme-toggle', 'theme-toggle-db'].forEach(id => {
+    const btn = $(id);
+    if (!btn) return;
+    btn.textContent = icon;
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  });
+}
+
+function applyTheme(theme) {
+  if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  else document.documentElement.removeAttribute('data-theme');
+  localStorage.setItem(THEME_KEY, theme);
+  syncThemeToggles(theme);
+  refreshChartsForTheme();
+}
+
+function toggleTheme() {
+  applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+}
+
+function refreshChartsForTheme() {
+  if (window._userProfile && sessions.length && DOM.athleteDash.style.display !== 'none') {
+    renderAthleteArea();
+  }
+  if ($('dashboard-view')?.classList.contains('active') && dbSessions.length) {
+    renderDbCharts();
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  CHART HELPERS
+// ══════════════════════════════════════════════════════════════════
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function weekKey(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+function avg(arr) {
+  return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+}
+
+function buildWeekMap(sessionList, { positiveRatingOnly = false } = {}) {
+  const weekMap = {};
+  sessionList.forEach(s => {
+    const w = weekKey(s.date);
+    if (!weekMap[w]) weekMap[w] = { count: 0, totalDur: 0, scores: [], ratings: [] };
+    weekMap[w].count++;
+    weekMap[w].totalDur += s.duration;
+    if (s.score != null) weekMap[w].scores.push(Number(s.score));
+    if (positiveRatingOnly ? s.rating > 0 : s.rating) weekMap[w].ratings.push(s.rating);
+  });
+  return weekMap;
+}
+
+function weekLabels(weeks) {
+  return weeks.map(w =>
+    new Date(w + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  );
+}
+
+function getChartColors() {
+  const dark = getTheme() === 'dark';
+  return {
+    grid: dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
+    doughnutBorder: dark ? '#1E1E1E' : '#fff',
+  };
+}
+
+function chartBaseOptions(extraY = {}) {
+  const { grid } = getChartColors();
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { bodyFont: { family: 'DM Sans' }, titleFont: { family: 'DM Sans' } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { family: 'DM Sans', size: 11 }, maxRotation: 45 } },
+      y: { grid: { color: grid }, ticks: { font: { family: 'DM Sans', size: 11 } }, ...extraY },
+    },
+  };
+}
+
+function updateSessionKpis(fs, els, { positiveRatingOnly = false } = {}) {
+  const totalMins = fs.reduce((a, s) => a + s.duration, 0);
+  const scored = fs.filter(s => s.score != null);
+  const rated = positiveRatingOnly ? fs.filter(s => s.rating > 0) : fs.filter(s => s.rating);
+  els.rides.textContent = fs.length;
+  els.time.textContent = (totalMins / 60).toFixed(1);
+  els.score.textContent = scored.length
+    ? (scored.reduce((a, s) => a + Number(s.score), 0) / scored.length).toFixed(1)
+    : '—';
+  els.rating.textContent = rated.length
+    ? (rated.reduce((a, s) => a + s.rating, 0) / rated.length).toFixed(1)
+    : '—';
+}
+
+function renderSessionCharts(chartStore, fs, canvasIds, { positiveRatingOnly = false, storeKeys = {} } = {}) {
+  if (!fs.length) return;
+  const weekMap = buildWeekMap(fs, { positiveRatingOnly });
+  const weeks = Object.keys(weekMap).sort();
+  const labels = weekLabels(weeks);
+  const base = chartBaseOptions();
+  const { doughnutBorder } = getChartColors();
+  const sKey = k => storeKeys[k] || k;
+
+  function mkC(key, type, canvasId, ds, extra = {}) {
+    const store = sKey(key);
+    if (chartStore[store]) chartStore[store].destroy();
+    chartStore[store] = new Chart($(canvasId), {
+      type,
+      data: { labels, datasets: [ds] },
+      options: { ...base, ...extra, scales: { ...base.scales, ...(extra.scales || {}) } },
+    });
+  }
+
+  mkC('rides', 'bar', canvasIds.rides, {
+    data: weeks.map(w => weekMap[w].count),
+    backgroundColor: PALETTE.forest,
+    borderRadius: 6,
+    borderSkipped: false,
+  });
+  mkC('score', 'line', canvasIds.score, {
+    spanGaps: true,
+    data: weeks.map(w => avg(weekMap[w].scores)?.toFixed(1) ?? null),
+    borderColor: PALETTE.tan,
+    backgroundColor: 'rgba(201,169,110,0.1)',
+    tension: 0.4,
+    pointRadius: 4,
+    pointBackgroundColor: PALETTE.tan,
+  });
+  mkC('duration', 'line', canvasIds.duration, {
+    data: weeks.map(w => (weekMap[w].totalDur / weekMap[w].count).toFixed(0)),
+    borderColor: PALETTE.blue,
+    backgroundColor: 'rgba(74,127,181,0.1)',
+    tension: 0.4,
+    pointRadius: 4,
+    pointBackgroundColor: PALETTE.blue,
+  });
+  mkC('rating', 'line', canvasIds.rating, {
+    spanGaps: true,
+    data: weeks.map(w => avg(weekMap[w].ratings)?.toFixed(1) ?? null),
+    borderColor: PALETTE.amber,
+    backgroundColor: 'rgba(232,148,58,0.1)',
+    tension: 0.4,
+    pointRadius: 4,
+    pointBackgroundColor: PALETTE.amber,
+  }, { scales: { ...base.scales, y: { min: 0, max: 5, ticks: { stepSize: 1, font: { family: 'DM Sans', size: 11 } } } } });
+
+  const discKey = sKey('disc');
+  if (chartStore[discKey]) chartStore[discKey].destroy();
+  const discMap = fs.reduce((acc, s) => {
+    acc[s.discipline] = (acc[s.discipline] || 0) + 1;
+    return acc;
+  }, {});
+  chartStore[discKey] = new Chart($(canvasIds.disc), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(discMap),
+      datasets: [{ data: Object.values(discMap), backgroundColor: DISC_COLORS, borderWidth: 2, borderColor: doughnutBorder }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'right', labels: { font: { family: 'DM Sans', size: 12 }, boxWidth: 12 } } },
+    },
+  });
+}
 
 // ══════════════════════════════════════════════════════════════════
 //  SUPABASE INITIALIZATION
@@ -400,14 +597,6 @@ function updateHeroPreview() {
     : `— <span class="stat-unit">%</span>`;
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 function applySignedOut() {
   DOM.signinLi.style.display   = '';
   DOM.navUser.style.display    = 'none';
@@ -558,19 +747,27 @@ function renderSessionTable() {
   const empty = $('db-sessions-empty');
   const table = $('db-session-table');
 
+  if (!tbody.dataset.bound) {
+    tbody.dataset.bound = '1';
+    tbody.addEventListener('click', e => {
+      const btn = e.target.closest('.btn-delete-session');
+      if (btn?.dataset.sessionId) deleteSession(btn.dataset.sessionId);
+    });
+  }
+
   if (!dbSessions.length) {
     empty.style.display = ''; table.style.display = 'none'; return;
   }
   empty.style.display = 'none'; table.style.display = '';
   tbody.innerHTML = dbSessions.map(s => `
-    <tr id="row-${s.id}">
+    <tr id="row-${escapeHtml(s.id)}">
       <td>${new Date(s.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</td>
-      <td><strong>${s.horse}</strong></td>
-      <td>${s.discipline}</td>
+      <td><strong>${escapeHtml(s.horse)}</strong></td>
+      <td>${escapeHtml(s.discipline)}</td>
       <td>${s.duration} min</td>
-      <td>${s.score !== null ? `<span class="score-pill">${s.score}%</span>` : '—'}</td>
+      <td>${s.score !== null ? `<span class="score-pill">${escapeHtml(String(s.score))}%</span>` : '—'}</td>
       <td>${s.rating ? '★'.repeat(s.rating)+'☆'.repeat(5-s.rating) : '—'}</td>
-      <td><button class="btn-delete-session" onclick="deleteSession('${s.id}')" aria-label="Delete session" title="Delete">🗑</button></td>
+      <td><button type="button" class="btn-delete-session" data-session-id="${escapeHtml(s.id)}" aria-label="Delete session" title="Delete">🗑</button></td>
     </tr>`).join('');
 }
 
@@ -605,14 +802,24 @@ async function loadAthletes() {
     return count || 0;
   }));
 
+  if (!grid.dataset.bound) {
+    grid.dataset.bound = '1';
+    grid.addEventListener('click', e => {
+      const card = e.target.closest('.athlete-card');
+      if (!card?.dataset.athleteId) return;
+      viewAthlete(card.dataset.athleteId, card.dataset.athleteName, card.dataset.athleteRole);
+    });
+  }
+
   grid.innerHTML = query.map((a, i) => {
-    const initials = (a.full_name||'?').split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
-    const roleLabel = { admin:'Admin', trainer:'Trainer', athlete:'Athlete' }[a.role]||'Athlete';
-    return `<div class="athlete-card" onclick="viewAthlete('${a.id}','${(a.full_name||'').replace(/'/g,"\\'")}','${a.role}')">
-      <div class="athlete-avatar">${initials}</div>
-      <div class="athlete-card-name">${a.full_name || 'Unknown'}</div>
-      <div class="athlete-card-email">${roleLabel}</div>
-      <div class="athlete-card-meta">${counts[i]} session${counts[i]!==1?'s':''}</div>
+    const name = a.full_name || 'Unknown';
+    const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+    const roleLabel = { admin:'Admin', trainer:'Trainer', athlete:'Athlete' }[a.role] || 'Athlete';
+    return `<div class="athlete-card" data-athlete-id="${escapeHtml(a.id)}" data-athlete-name="${escapeHtml(name)}" data-athlete-role="${escapeHtml(a.role || 'athlete')}">
+      <div class="athlete-avatar">${escapeHtml(initials)}</div>
+      <div class="athlete-card-name">${escapeHtml(name)}</div>
+      <div class="athlete-card-email">${escapeHtml(roleLabel)}</div>
+      <div class="athlete-card-meta">${counts[i]} session${counts[i] !== 1 ? 's' : ''}</div>
     </div>`;
   }).join('');
 }
@@ -649,75 +856,19 @@ function dbFilteredSessions() {
 
 function renderDbCharts() {
   const fs = dbFilteredSessions();
-
-  const totalMins = fs.reduce((a,s)=>a+s.duration,0);
-  const scored    = fs.filter(s=>s.score!==null);
-  const rated     = fs.filter(s=>s.rating);
-  $('db-kpi-rides').textContent  = fs.length;
-  $('db-kpi-time').textContent   = (totalMins/60).toFixed(1);
-  $('db-kpi-score').textContent  = scored.length ? (scored.reduce((a,s)=>a+s.score,0)/scored.length).toFixed(1) : '—';
-  $('db-kpi-rating').textContent = rated.length  ? (rated.reduce((a,s)=>a+s.rating,0)/rated.length).toFixed(1)  : '—';
-
-  if (!fs.length) return;
-
-  const weekMap = {};
-  fs.forEach(s => {
-    const d = new Date(s.date+'T12:00:00');
-    d.setDate(d.getDate()-((d.getDay()+6)%7));
-    const w = d.toISOString().slice(0,10);
-    if (!weekMap[w]) weekMap[w]={count:0,totalDur:0,scores:[],ratings:[]};
-    weekMap[w].count++;
-    weekMap[w].totalDur+=s.duration;
-    if (s.score!==null) weekMap[w].scores.push(s.score);
-    if (s.rating)       weekMap[w].ratings.push(s.rating);
+  updateSessionKpis(fs, {
+    rides: $('db-kpi-rides'),
+    time: $('db-kpi-time'),
+    score: $('db-kpi-score'),
+    rating: $('db-kpi-rating'),
   });
-  const weeks  = Object.keys(weekMap).sort();
-  const labels = weeks.map(w=>new Date(w+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}));
-  const avg = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : null;
-
-  const base = {
-    responsive:true, maintainAspectRatio:false,
-    plugins:{ legend:{display:false}, tooltip:{bodyFont:{family:'DM Sans'}, titleFont:{family:'DM Sans'}} },
-    scales:{ x:{grid:{display:false}, ticks:{font:{family:'DM Sans',size:11}, maxRotation:45}},
-              y:{grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{family:'DM Sans',size:11}}} }
-  };
-
-  function mkC(key, type, id, ds, extra={}) {
-    if (dbCharts[key]) dbCharts[key].destroy();
-    dbCharts[key] = new Chart($(id), {
-      type, data:{labels, datasets:[ds]},
-      options:{...base,...extra, scales:{...base.scales,...(extra.scales||{})}}
-    });
-  }
-
-  mkC('rides','bar','db-chartRides',{
-    data:weeks.map(w=>weekMap[w].count),
-    backgroundColor:PALETTE.forest, borderRadius:6, borderSkipped:false
-  });
-  mkC('score','line','db-chartScore',{
-    spanGaps:true, data:weeks.map(w=>avg(weekMap[w].scores)?.toFixed(1)??null),
-    borderColor:PALETTE.tan, backgroundColor:'rgba(201,169,110,0.1)',
-    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.tan
-  });
-  mkC('dur','line','db-chartDur',{
-    data:weeks.map(w=>(weekMap[w].totalDur/weekMap[w].count).toFixed(0)),
-    borderColor:PALETTE.blue, backgroundColor:'rgba(74,127,181,0.1)',
-    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.blue
-  });
-  mkC('rating','line','db-chartRating',{
-    spanGaps:true, data:weeks.map(w=>avg(weekMap[w].ratings)?.toFixed(1)??null),
-    borderColor:PALETTE.amber, backgroundColor:'rgba(232,148,58,0.1)',
-    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.amber
-  },{ scales:{...base.scales, y:{min:0,max:5,ticks:{stepSize:1,font:{family:'DM Sans',size:11}}}} });
-
-  if (dbCharts.disc) dbCharts.disc.destroy();
-  const discMap = fs.reduce((acc,s)=>{ acc[s.discipline]=(acc[s.discipline]||0)+1; return acc; },{});
-  dbCharts.disc = new Chart($('db-chartDisc'),{
-    type:'doughnut',
-    data:{ labels:Object.keys(discMap), datasets:[{ data:Object.values(discMap), backgroundColor:DISC_COLORS, borderWidth:2, borderColor:'#fff' }] },
-    options:{ responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{ position:'right', labels:{ font:{family:'DM Sans',size:12}, boxWidth:12 } } } }
-  });
+  renderSessionCharts(dbCharts, fs, {
+    rides: 'db-chartRides',
+    score: 'db-chartScore',
+    duration: 'db-chartDur',
+    rating: 'db-chartRating',
+    disc: 'db-chartDisc',
+  }, { storeKeys: { duration: 'dur' } });
 }
 
 async function deleteSession(id) {
@@ -857,12 +1008,6 @@ function filteredSessions() {
   return sessions.filter(s => new Date(s.date+'T12:00:00') >= cutoff);
 }
 
-function weekKey(dateStr) {
-  const d = new Date(dateStr+'T12:00:00');
-  d.setDate(d.getDate() - ((d.getDay()+6)%7));
-  return d.toISOString().slice(0,10);
-}
-
 function renderAthleteArea() {
   if (!window._userProfile || !sessions.length) {
     DOM.athleteLocked.style.display = '';
@@ -873,84 +1018,21 @@ function renderAthleteArea() {
   DOM.athleteDash.style.display   = 'block';
 
   const fs = filteredSessions();
-
-  const totalMins = fs.reduce((a,s)=>a+s.duration, 0);
-  const scored    = fs.filter(s=>s.score!==null);
-  const rated     = fs.filter(s=>s.rating>0);
-  DOM.kpiRides.textContent  = fs.length;
-  DOM.kpiTime.textContent   = (totalMins/60).toFixed(1);
-  DOM.kpiScore.textContent  = scored.length ? (scored.reduce((a,s)=>a+s.score,0)/scored.length).toFixed(1) : '—';
-  DOM.kpiRating.textContent = rated.length  ? (rated.reduce((a,s)=>a+s.rating,0)/rated.length).toFixed(1)  : '—';
-
-  const weekMap = {};
-  fs.forEach(s => {
-    const w = weekKey(s.date);
-    if (!weekMap[w]) weekMap[w] = { count:0, totalDur:0, scores:[], ratings:[] };
-    weekMap[w].count++;
-    weekMap[w].totalDur += s.duration;
-    if (s.score!==null) weekMap[w].scores.push(s.score);
-    if (s.rating>0)     weekMap[w].ratings.push(s.rating);
-  });
-  const weeks = Object.keys(weekMap).sort();
-  const labels = weeks.map(w =>
-    new Date(w+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})
-  );
-
-  function avg(arr) { return arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : null; }
-
-  const baseOpts = {
-    responsive:true, maintainAspectRatio:false,
-    plugins:{ legend:{display:false}, tooltip:{bodyFont:{family:'DM Sans'}, titleFont:{family:'DM Sans'}} },
-    scales:{
-      x:{grid:{display:false}, ticks:{font:{family:'DM Sans',size:11}, maxRotation:45}},
-      y:{grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{family:'DM Sans',size:11}}}
-    }
-  };
-
-  function mkChart(key, type, canvasId, datasetCfg, extraOpts={}) {
-    if (charts[key]) { charts[key].destroy(); }
-    charts[key] = new Chart($(canvasId), {
-      type, data:{ labels, datasets:[datasetCfg] },
-      options:{ ...baseOpts, ...extraOpts,
-        scales:{ ...baseOpts.scales, ...(extraOpts.scales||{}) }
-      }
-    });
-  }
-
-  mkChart('ridesOverTime','bar','chartRidesOverTime',{
-    label:'Sessions', data:weeks.map(w=>weekMap[w].count),
-    backgroundColor:PALETTE.forest, borderRadius:6, borderSkipped:false
-  });
-
-  mkChart('score','line','chartScore',{
-    label:'Avg Score %', spanGaps:true,
-    data:weeks.map(w=>avg(weekMap[w].scores)?.toFixed(1)??null),
-    borderColor:PALETTE.tan, backgroundColor:'rgba(201,169,110,0.1)',
-    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.tan
-  });
-
-  if (charts.discipline) charts.discipline.destroy();
-  const discMap = fs.reduce((acc,s)=>{ acc[s.discipline]=(acc[s.discipline]||0)+1; return acc; },{});
-  charts.discipline = new Chart($('chartDiscipline'),{
-    type:'doughnut',
-    data:{ labels:Object.keys(discMap), datasets:[{ data:Object.values(discMap), backgroundColor:DISC_COLORS, borderWidth:2, borderColor:'#fff' }] },
-    options:{ responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{ position:'right', labels:{ font:{family:'DM Sans',size:12}, boxWidth:12 } } } }
-  });
-
-  mkChart('duration','line','chartDuration',{
-    label:'Avg Duration', data:weeks.map(w=>(weekMap[w].totalDur/weekMap[w].count).toFixed(0)),
-    borderColor:PALETTE.blue, backgroundColor:'rgba(74,127,181,0.1)',
-    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.blue
-  });
-
-  mkChart('rating','line','chartRating',{
-    label:'Avg Rating', spanGaps:true,
-    data:weeks.map(w=>avg(weekMap[w].ratings)?.toFixed(1)??null),
-    borderColor:PALETTE.amber, backgroundColor:'rgba(232,148,58,0.1)',
-    tension:.4, pointRadius:4, pointBackgroundColor:PALETTE.amber
-  }, { scales:{ ...baseOpts.scales, y:{ min:0, max:5, ticks:{ stepSize:1, font:{family:'DM Sans',size:11} } } } });
+  updateSessionKpis(fs, {
+    rides: DOM.kpiRides,
+    time: DOM.kpiTime,
+    score: DOM.kpiScore,
+    rating: DOM.kpiRating,
+  }, { positiveRatingOnly: true });
+  renderSessionCharts(charts, fs, {
+    rides: 'chartRidesOverTime',
+    score: 'chartScore',
+    duration: 'chartDuration',
+    rating: 'chartRating',
+    disc: 'chartDiscipline',
+  }, { positiveRatingOnly: true, storeKeys: { rides: 'ridesOverTime', disc: 'discipline' } });
 }
+
 
 // ══════════════════════════════════════════════════════════════════
 //  LANGUAGE
@@ -961,6 +1043,7 @@ function setLang(lang) {
   $('lang-en').classList.toggle('active', lang==='en');
   $('lang-pt').classList.toggle('active', lang==='pt');
   applyTranslations();
+  syncThemeToggles(getTheme());
 }
 
 function applyTranslations() {
@@ -973,9 +1056,13 @@ function applyTranslations() {
     const v = t[el.dataset.i18nHtml];
     if (v !== undefined) el.innerHTML = v;
   });
+  syncThemeToggles(getTheme());
 }
 
-// Initialize Translations on Load
+window.addEventListener('load', () => {
+  applyTheme(getStoredTheme());
+});
+
 applyTranslations();
 
 // ── Bind functions to window scope for HTML inline execution ──
@@ -996,4 +1083,5 @@ window.deleteSession = deleteSession;
 window.logSession = logSession;
 window.resetForm = resetForm;
 window.setLang = setLang;
+window.toggleTheme = toggleTheme;
 window.viewAthlete = viewAthlete;
