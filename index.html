@@ -10,6 +10,7 @@
 <meta property="og:description" content="Track your riding sessions, monitor your horse's health, and reach your competition goals.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://equitrack.app">
+<link rel="preload" as="image" href="assets/equestrian-training.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsActivityLocation","name":"EquiTrack","description":"Equestrian athlete performance tracker","url":"https://equitrack.app"}</script>
 
 <script>
@@ -42,7 +43,7 @@
 <div class="modal-overlay" id="authModal" role="dialog" aria-modal="true" aria-labelledby="modal-logo">
   <div class="modal">
     <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
-    <div class="modal-logo" id="modal-logo">🐴 EquiTrack</div>
+    <div class="modal-logo" id="modal-logo">EquiTrack</div>
     <p class="modal-sub" data-i18n="modal.sub"></p>
     <div class="modal-tabs">
       <button class="modal-tab active" id="tab-signin" onclick="switchTab('signin')" data-i18n="modal.signin"></button>
@@ -105,7 +106,7 @@
 
 <!-- NAV -->
 <nav aria-label="Main navigation">
-  <a href="#" class="logo"><div class="logo-icon" aria-hidden="true">🐴</div>EquiTrack</a>
+  <a href="#" class="logo"><div class="logo-icon" aria-hidden="true">ET</div>EquiTrack</a>
   <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-controls="nav-links" aria-expanded="false">
     <span aria-hidden="true"></span>
     <span aria-hidden="true"></span>
@@ -136,13 +137,28 @@
 <main>
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-heading">
-    <div>
+    <div class="hero-content">
       <div class="hero-badge" data-i18n="hero.badge"></div>
       <h1 id="hero-heading" data-i18n-html="hero.h1"></h1>
       <p class="hero-desc" data-i18n="hero.desc"></p>
       <div class="btn-group">
         <button class="btn-primary" onclick="openModal('signup')" data-i18n="hero.cta"></button>
         <a href="#features" class="btn-secondary" data-i18n="hero.cta2"></a>
+      </div>
+    </div>
+    <p class="hero-credit"><a href="https://commons.wikimedia.org/wiki/File:A_rider_atop_their_wild_horse_trotting_around_the_arena_(53003227505).jpg" rel="noopener noreferrer">Photo: BLM Utah, public domain</a></p>
+  </section>
+
+  <!-- PRODUCT STORY -->
+  <section class="product-story" aria-labelledby="story-heading">
+    <div class="product-story-copy">
+      <p class="section-eyebrow" data-i18n="story.eyebrow"></p>
+      <h2 id="story-heading" data-i18n="story.h2"></h2>
+      <p class="section-desc" data-i18n="story.desc"></p>
+      <div class="story-points" aria-label="What EquiTrack records" data-i18n-aria-label="story.label">
+        <span data-i18n="story.rides"></span>
+        <span data-i18n="story.scores"></span>
+        <span data-i18n="story.notes"></span>
       </div>
     </div>
     <div class="dashboard-preview" role="img" aria-label="EquiTrack dashboard preview">
@@ -170,12 +186,12 @@
     <h2 id="features-heading" data-i18n="features.h2"></h2>
     <p class="section-desc" data-i18n="features.desc"></p>
     <div class="features-grid">
-      <article class="feature-card"><div class="feature-icon">📋</div><h3 class="feature-title" data-i18n="features.f1title"></h3><p class="feature-desc" data-i18n="features.f1desc"></p></article>
-      <article class="feature-card"><div class="feature-icon">🐴</div><h3 class="feature-title" data-i18n="features.f2title"></h3><p class="feature-desc" data-i18n="features.f2desc"></p></article>
-      <article class="feature-card"><div class="feature-icon">🏆</div><h3 class="feature-title" data-i18n="features.f3title"></h3><p class="feature-desc" data-i18n="features.f3desc"></p></article>
-      <article class="feature-card"><div class="feature-icon">📈</div><h3 class="feature-title" data-i18n="features.f4title"></h3><p class="feature-desc" data-i18n="features.f4desc"></p></article>
-      <article class="feature-card"><div class="feature-icon">🎯</div><h3 class="feature-title" data-i18n="features.f5title"></h3><p class="feature-desc" data-i18n="features.f5desc"></p></article>
-      <article class="feature-card"><div class="feature-icon">👤</div><h3 class="feature-title" data-i18n="features.f6title"></h3><p class="feature-desc" data-i18n="features.f6desc"></p></article>
+      <article class="feature-card"><div class="feature-icon">01</div><h3 class="feature-title" data-i18n="features.f1title"></h3><p class="feature-desc" data-i18n="features.f1desc"></p></article>
+      <article class="feature-card"><div class="feature-icon">02</div><h3 class="feature-title" data-i18n="features.f2title"></h3><p class="feature-desc" data-i18n="features.f2desc"></p></article>
+      <article class="feature-card"><div class="feature-icon">03</div><h3 class="feature-title" data-i18n="features.f3title"></h3><p class="feature-desc" data-i18n="features.f3desc"></p></article>
+      <article class="feature-card"><div class="feature-icon">04</div><h3 class="feature-title" data-i18n="features.f4title"></h3><p class="feature-desc" data-i18n="features.f4desc"></p></article>
+      <article class="feature-card"><div class="feature-icon">05</div><h3 class="feature-title" data-i18n="features.f5title"></h3><p class="feature-desc" data-i18n="features.f5desc"></p></article>
+      <article class="feature-card"><div class="feature-icon">06</div><h3 class="feature-title" data-i18n="features.f6title"></h3><p class="feature-desc" data-i18n="features.f6desc"></p></article>
     </div>
   </section>
 
@@ -244,7 +260,7 @@
         <button class="submit-btn" onclick="logSession()" data-i18n="tracker.logBtn"></button>
       </div>
       <div class="log-success" id="successMsg">
-        <div class="success-icon">🏇</div>
+        <div class="success-icon" aria-hidden="true">✓</div>
         <div class="success-msg" data-i18n="tracker.successMsg"></div>
         <div class="success-sub" data-i18n="tracker.successSub"></div>
         <button class="submit-btn" style="margin-top:1.5rem" onclick="resetForm()" data-i18n="tracker.logAnother"></button>
@@ -268,7 +284,7 @@
       </div>
     </div>
     <div class="athlete-locked" id="athlete-locked">
-      <div class="athlete-locked-icon">📊</div>
+      <div class="athlete-locked-icon" aria-hidden="true">30d</div>
       <div class="athlete-locked-msg" data-i18n="athlete.lockedTitle"></div>
       <div class="athlete-locked-sub" data-i18n="athlete.lockedSub"></div>
       <button class="btn-primary" onclick="openModal('signup')" data-i18n="athlete.lockedCta"></button>
@@ -314,7 +330,7 @@
 </main>
 
 <footer>
-  <p>© 2026 EquiTrack &nbsp;·&nbsp; <a href="#" data-i18n="footer.privacy"></a> &nbsp;·&nbsp; <a href="#" data-i18n="footer.terms"></a> &nbsp;·&nbsp; <span data-i18n="footer.tagline"></span></p>
+  <p>© 2026 EquiTrack &nbsp;·&nbsp; <a href="#" data-i18n="footer.privacy"></a> &nbsp;·&nbsp; <a href="#" data-i18n="footer.terms"></a> &nbsp;·&nbsp; <span data-i18n="footer.tagline"></span> &nbsp;·&nbsp; <a href="https://commons.wikimedia.org/wiki/File:A_rider_atop_their_wild_horse_trotting_around_the_arena_(53003227505).jpg" rel="noopener noreferrer">BLM Utah photo</a></p>
 </footer>
 </div><!-- /#main-view -->
 
@@ -326,7 +342,7 @@
   <!-- Top bar -->
   <div class="db-topbar">
     <div class="db-topbar-left">
-      <span class="db-topbar-logo">🐴 EquiTrack</span>
+      <span class="db-topbar-logo">EquiTrack</span>
       <span class="db-role-badge" id="db-role-badge"></span>
     </div>
     <div class="db-topbar-right">
@@ -345,20 +361,20 @@
       <div class="db-sidebar-section">
         <div class="db-sidebar-label">Overview</div>
         <button class="db-nav-item active" onclick="showPanel('overview',this)">
-          <span class="db-nav-icon">📊</span> Overview
+          <span class="db-nav-icon" aria-hidden="true"></span> Overview
         </button>
         <button class="db-nav-item" onclick="showPanel('sessions',this)">
-          <span class="db-nav-icon">📋</span> Session log
+          <span class="db-nav-icon" aria-hidden="true"></span> Session log
         </button>
         <button class="db-nav-item" onclick="showPanel('add',this)">
-          <span class="db-nav-icon">➕</span> Log a session
+          <span class="db-nav-icon" aria-hidden="true"></span> Log a session
         </button>
       </div>
       <!-- Admin / trainer only -->
       <div class="db-sidebar-section" id="db-athletes-nav" style="display:none">
         <div class="db-sidebar-label">Athletes</div>
         <button class="db-nav-item" onclick="showPanel('athletes',this)">
-          <span class="db-nav-icon">👥</span> All athletes
+          <span class="db-nav-icon" aria-hidden="true"></span> All athletes
         </button>
       </div>
     </aside>
@@ -413,7 +429,7 @@
         <div class="db-panel-sub">Full history of logged rides</div>
         <div id="db-session-table-wrap">
           <div class="empty-state" id="db-sessions-empty">
-            <div class="empty-state-icon">🐴</div>
+            <div class="empty-state-icon" aria-hidden="true">—</div>
             <div class="empty-state-msg">No sessions yet</div>
             <div class="empty-state-sub">Log your first ride to see it here.</div>
           </div>
@@ -488,7 +504,7 @@
         <div class="db-panel-sub" id="athletes-panel-sub">Click an athlete to view their dashboard</div>
         <div class="athlete-list-grid" id="athlete-list-grid">
           <div class="empty-state">
-            <div class="empty-state-icon">👥</div>
+            <div class="empty-state-icon" aria-hidden="true">—</div>
             <div class="empty-state-msg">Loading athletes…</div>
           </div>
         </div>
