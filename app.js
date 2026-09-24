@@ -5,6 +5,7 @@ const T = {
   en:{
     'nav.features':'Features','nav.log':'Log a ride','nav.athlete':"Athlete's Area",
     'nav.myArea':'My Area','nav.signin':'Sign in','nav.signout':'Sign out',
+    'nav.openMenu':'Open navigation','nav.closeMenu':'Close navigation',
     'theme.dark':'Switch to dark mode','theme.light':'Switch to light mode',
     'modal.sub':'Your equestrian performance tracker',
     'modal.signin':'Sign in','modal.signup':'Create account',
@@ -76,6 +77,7 @@ const T = {
   pt:{
     'nav.features':'Funcionalidades','nav.log':'Registrar treino','nav.athlete':'Área do Atleta',
     'nav.myArea':'Minha Área','nav.signin':'Entrar','nav.signout':'Sair',
+    'nav.openMenu':'Abrir navegação','nav.closeMenu':'Fechar navegação',
     'theme.dark':'Ativar modo escuro','theme.light':'Ativar modo claro',
     'modal.sub':'Seu rastreador de desempenho equestre',
     'modal.signin':'Entrar','modal.signup':'Criar conta',
@@ -150,6 +152,7 @@ const T = {
 const $ = id => document.getElementById(id);
 const DOM = {
   modal: $('authModal'), signinLi: $('nav-signin-li'), navUser: $('nav-user'),
+  navMenuToggle: $('nav-menu-toggle'), navLinks: $('nav-links'),
   navName: $('nav-name'), navInitials: $('nav-initials'), dbUserName: $('db-user-name'),
   athleteBtn: $('nav-athlete-btn'), athleteLocked: $('athlete-locked'),
   athleteDash: $('athlete-dashboard'), sessionList: $('sessionList'),
@@ -169,6 +172,40 @@ let authInitialized = false;
 const PALETTE = { forest:'#2D4A3E', tan:'#C9A96E', blue:'#4A7FB5', amber:'#E8943A', green:'#4CAF50' };
 const DISC_COLORS = ['#2D4A3E','#C9A96E','#4A7FB5','#E8943A','#4CAF50','#9B7845','#3D6455','#6B6B6B'];
 const THEME_KEY = 'equitrack-theme';
+const MOBILE_NAV_QUERY = window.matchMedia('(max-width: 768px)');
+
+// ══════════════════════════════════════════════════════════════════
+//  MOBILE NAVIGATION
+// ══════════════════════════════════════════════════════════════════
+function isMobileNavOpen() {
+  return document.body.classList.contains('nav-open');
+}
+
+function syncMobileNav() {
+  const mobile = MOBILE_NAV_QUERY.matches;
+  const open = mobile && isMobileNavOpen();
+  const label = T[currentLang][open ? 'nav.closeMenu' : 'nav.openMenu'];
+
+  DOM.navMenuToggle.setAttribute('aria-expanded', String(open));
+  DOM.navMenuToggle.setAttribute('aria-label', label);
+  DOM.navLinks.toggleAttribute('inert', mobile && !open);
+  DOM.navLinks.setAttribute('aria-hidden', String(mobile && !open));
+}
+
+function setMobileNavOpen(open) {
+  document.body.classList.toggle('nav-open', MOBILE_NAV_QUERY.matches && open);
+  syncMobileNav();
+}
+
+function closeMobileNav() {
+  setMobileNavOpen(false);
+}
+
+DOM.navMenuToggle.addEventListener('click', () => setMobileNavOpen(!isMobileNavOpen()));
+DOM.navLinks.addEventListener('click', event => {
+  if (event.target.closest('a,button')) closeMobileNav();
+});
+MOBILE_NAV_QUERY.addEventListener('change', closeMobileNav);
 
 // ══════════════════════════════════════════════════════════════════
 //  THEME
@@ -471,7 +508,11 @@ function openModal(tab) {
 }
 function closeModal() { DOM.modal.classList.remove('open'); document.body.style.overflow = ''; }
 DOM.modal.addEventListener('click', e => { if (e.target === DOM.modal) closeModal(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  closeModal();
+  closeMobileNav();
+});
 
 function switchTab(tab) {
   ['signin','signup'].forEach(id => {
@@ -1057,6 +1098,7 @@ function applyTranslations() {
     if (v !== undefined) el.innerHTML = v;
   });
   syncThemeToggles(getTheme());
+  syncMobileNav();
 }
 
 window.addEventListener('load', () => {
