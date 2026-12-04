@@ -5,6 +5,7 @@ const T = {
   en:{
     'nav.features':'Features','nav.log':'Log a ride','nav.athlete':"Athlete's Area",
     'nav.myArea':'My Area','nav.signin':'Sign in','nav.signout':'Sign out',
+    'nav.openMenu':'Open navigation','nav.closeMenu':'Close navigation',
     'theme.dark':'Switch to dark mode','theme.light':'Switch to light mode',
     'modal.sub':'Your equestrian performance tracker',
     'modal.signin':'Sign in','modal.signup':'Create account',
@@ -18,41 +19,44 @@ const T = {
     'modal.hasAccount':"Already have an account? <span onclick=\"switchTab('signin')\">Sign in</span>",
     'modal.confirmMsg':'✅ Account created! Check your email to confirm, then sign in.',
     'modal.signinBtn':'Sign in','modal.signupBtn':'Create account',
-    'hero.badge':'🏆 Built for equestrian athletes',
-    'hero.h1':'Train smarter, <em>ride better</em>',
-    'hero.desc':'EquiTrack gives equestrian athletes a complete performance log — from daily rides and dressage scores to horse health and competition results.',
-    'hero.cta':'Get started free','hero.cta2':'See how it works',
+    'hero.badge':'Made for time in the saddle',
+    'hero.h1':'Remember the ride.<br><em>See the progress.</em>',
+    'hero.desc':'A calm place to keep training notes, scores, and the small details that shape your riding.',
+    'hero.cta':'Start a riding log','hero.cta2':'See the journal',
     'hero.dashGreeting':'Good morning,','hero.rides':'Rides',
     'hero.thisMonth':'this month','hero.avgScore':'Avg score','hero.hours':'Hours',
     'hero.recentSessions':'Recent sessions',
-    'features.eyebrow':'Everything you need','features.h2':'Tools built for the equestrian world',
-    'features.desc':'Whether you compete in dressage, show jumping, eventing, or trail riding, EquiTrack adapts to your training style.',
-    'features.f1title':'Session logging','features.f1desc':'Log every ride with duration, discipline, horse, gait work, notes, and a personal rating.',
-    'features.f2title':'Horse health tracker','features.f2desc':"Monitor each horse's health, shoeing schedule, vet visits, feed, and fitness level.",
-    'features.f3title':'Competition results','features.f3desc':"Record scores, placements, and judges' remarks from every competition.",
-    'features.f4title':'Performance analytics','features.f4desc':'Visualize trends across weeks and months. See which training types improve your scores.',
-    'features.f5title':'Goal setting','features.f5desc':'Set weekly ride targets, dressage score goals, or competition milestones.',
-    'features.f6title':'Coach sharing','features.f6desc':'Share your session logs and competition history with your trainer for faster feedback.',
-    'disc.eyebrow':'Supported disciplines','disc.h2':'Every equestrian discipline, covered',
-    'disc.desc':'EquiTrack is designed for all equestrian sports, with discipline-specific metrics and scoring.',
+    'story.eyebrow':'Your riding journal','story.h2':'The whole season, without the spreadsheet.',
+    'story.desc':'See what changed, what worked, and what your horse needed. EquiTrack keeps the record so your next ride starts with context.',
+    'story.rides':'Rides','story.scores':'Scores','story.notes':'Notes','story.label':'What EquiTrack records',
+    'features.eyebrow':'Made for daily use','features.h2':'A riding record that feels like yours',
+    'features.desc':'Keep enough detail to learn from each ride, without turning barn time into admin time.',
+    'features.f1title':'Keep the ride','features.f1desc':'Horse, discipline, duration, notes, and your honest rating in one quick entry.',
+    'features.f2title':'Know each horse','features.f2desc':"Keep health, care, and training context together instead of scattered across messages and notebooks.",
+    'features.f3title':'Hold onto results','features.f3desc':"Save scores, placements, and judges' remarks while the details are still useful.",
+    'features.f4title':'Notice patterns','features.f4desc':'Look across weeks and months to see what is changing, not only what happened today.',
+    'features.f5title':'Set a direction','features.f5desc':'Keep weekly intentions and competition milestones close to the work that moves them forward.',
+    'features.f6title':'Bring your trainer in','features.f6desc':'Give your coach a clearer view of the work between lessons and competitions.',
+    'disc.eyebrow':'However you ride','disc.h2':'One journal for every discipline',
+    'disc.desc':'A flexible record for arena work, long trails, technical courses, and everything between.',
     'disc.d1':'Dressage','disc.d2':'Show jumping','disc.d3':'Eventing',
     'disc.d4':'Endurance','disc.d5':'Reining','disc.d6':'Cross-country',
     'disc.d7':'Vaulting','disc.d8':'Trail riding','disc.d9':'Western pleasure',
-    'tracker.eyebrow':'Try it now','tracker.h2':'Log a ride in seconds',
-    'tracker.desc':'Fill in your session details and build your personal training history.',
-    'tracker.formTitle':'🐴 New session log','tracker.horse':'Horse name',
+    'tracker.eyebrow':'Write it down','tracker.h2':'Log it while it is still fresh',
+    'tracker.desc':'A few useful details now become a season of context later.',
+    'tracker.formTitle':'New ride','tracker.horse':'Horse name',
     'tracker.discipline':'Discipline','tracker.select':'Select…',
     'tracker.duration':'Duration (min)','tracker.score':'Score (%)','tracker.date':'Date',
     'tracker.rating':'Session rating','tracker.notes':'Notes',
     'tracker.logBtn':'Log this session →','tracker.successMsg':'Session logged!',
     'tracker.successSub':'Your ride has been added to your training history.',
     'tracker.logAnother':'Log another',
-    'athlete.eyebrow':'Performance insights','athlete.h2':"Athlete's Area",
-    'athlete.desc':'Track your evolution over time — rides, duration, scores, and discipline breakdown.',
+    'athlete.eyebrow':'Your season at a glance','athlete.h2':'A record you can read',
+    'athlete.desc':'Follow rides, time, scores, and disciplines without losing the story behind the numbers.',
     'athlete.last30':'Last 30 days','athlete.last90':'Last 90 days',
     'athlete.lastYear':'Last year','athlete.allTime':'All time',
-    'athlete.lockedTitle':'Your performance charts await',
-    'athlete.lockedSub':'Sign in and log your first session to see your evolution over time.',
+    'athlete.lockedTitle':'Your record starts with one ride',
+    'athlete.lockedSub':'Sign in, make your first entry, and let the season build from there.',
     'athlete.lockedCta':'Get started free',
     'kpi.totalRides':'Total rides','kpi.sessions':'sessions',
     'kpi.totalTime':'Total time','kpi.avgScore':'Avg score','kpi.avgRating':'Avg rating',
@@ -69,13 +73,14 @@ const T = {
     'faq.q4':'Can I share logs with my trainer?','faq.a4':'Yes. Share read-only or collaborative access with your coach so they can review sessions and leave feedback.',
     'faq.q5':'Is there a mobile app?','faq.a5':'EquiTrack is a progressive web app — works on any device and can be saved to your home screen.',
     'faq.q6':'Is my data private and secure?','faq.a6':'All data is encrypted and private. Passwords are hashed by Supabase — never stored in plain text.',
-    'cta.h2':'Ready to ride smarter?','cta.desc':'Join equestrian athletes already using EquiTrack to train more intentionally and compete with confidence.',
-    'cta.btn':'Start tracking for free',
-    'footer.privacy':'Privacy','footer.terms':'Terms','footer.tagline':'Built for equestrian athletes worldwide',
+    'cta.h2':'Bring yesterday into your next ride.','cta.desc':'Start a journal that becomes more useful every time you return to it.',
+    'cta.btn':'Open your riding journal',
+    'footer.privacy':'Privacy','footer.terms':'Terms','footer.tagline':'Made for riders who pay attention',
   },
   pt:{
     'nav.features':'Funcionalidades','nav.log':'Registrar treino','nav.athlete':'Área do Atleta',
     'nav.myArea':'Minha Área','nav.signin':'Entrar','nav.signout':'Sair',
+    'nav.openMenu':'Abrir navegação','nav.closeMenu':'Fechar navegação',
     'theme.dark':'Ativar modo escuro','theme.light':'Ativar modo claro',
     'modal.sub':'Seu rastreador de desempenho equestre',
     'modal.signin':'Entrar','modal.signup':'Criar conta',
@@ -89,41 +94,44 @@ const T = {
     'modal.hasAccount':"Já tem conta? <span onclick=\"switchTab('signin')\">Entrar</span>",
     'modal.confirmMsg':'✅ Conta criada! Verifique seu e-mail para confirmar e depois entre.',
     'modal.signinBtn':'Entrar','modal.signupBtn':'Criar conta',
-    'hero.badge':'🏆 Feito para atletas de hipismo',
-    'hero.h1':'Treine melhor, <em>cavalque com excelência</em>',
-    'hero.desc':'O EquiTrack oferece aos atletas equestres um registro completo de desempenho — de treinos diários à saúde do cavalo e resultados de competição.',
-    'hero.cta':'Comece gratuitamente','hero.cta2':'Veja como funciona',
+    'hero.badge':'Feito para quem vive a pista',
+    'hero.h1':'Guarde o treino.<br><em>Enxergue a evolução.</em>',
+    'hero.desc':'Um lugar tranquilo para guardar anotações, resultados e os detalhes que moldam sua equitação.',
+    'hero.cta':'Começar meu diário','hero.cta2':'Conhecer o diário',
     'hero.dashGreeting':'Bom dia,','hero.rides':'Treinos',
     'hero.thisMonth':'este mês','hero.avgScore':'Nota média','hero.hours':'Horas',
     'hero.recentSessions':'Sessões recentes',
-    'features.eyebrow':'Tudo que você precisa','features.h2':'Ferramentas para o mundo equestre',
-    'features.desc':'Seja adestramento, salto, três dias ou equitação de trilha, o EquiTrack se adapta ao seu estilo de treino.',
-    'features.f1title':'Registro de sessões','features.f1desc':'Registre cada treino com duração, modalidade, cavalo, notas e uma avaliação pessoal.',
-    'features.f2title':'Saúde do cavalo','features.f2desc':'Monitore a saúde de cada cavalo, ferrageamento, visitas veterinárias, alimentação e condicionamento.',
-    'features.f3title':'Resultados de competição','features.f3desc':'Registre notas, colocações e observações dos juízes de cada competição.',
-    'features.f4title':'Análise de desempenho','features.f4desc':'Visualize tendências ao longo de semanas e meses. Veja quais treinos melhoram suas notas.',
-    'features.f5title':'Definição de metas','features.f5desc':'Defina metas semanais de treino, notas de adestramento ou marcos de competição.',
-    'features.f6title':'Compartilhamento com treinador','features.f6desc':'Compartilhe seus registros com seu treinador para feedback mais rápido.',
-    'disc.eyebrow':'Modalidades suportadas','disc.h2':'Todas as modalidades equestres, cobertas',
-    'disc.desc':'O EquiTrack foi criado para todos os esportes equestres, com métricas e pontuações específicas por modalidade.',
+    'story.eyebrow':'Seu diário de equitação','story.h2':'A temporada inteira, sem planilhas.',
+    'story.desc':'Veja o que mudou, o que funcionou e o que seu cavalo precisou. O EquiTrack guarda o contexto para o próximo treino.',
+    'story.rides':'Treinos','story.scores':'Resultados','story.notes':'Anotações','story.label':'O que o EquiTrack registra',
+    'features.eyebrow':'Feito para o dia a dia','features.h2':'Um registro com a sua cara',
+    'features.desc':'Guarde detalhes suficientes para aprender com cada treino, sem transformar a rotina da baia em trabalho administrativo.',
+    'features.f1title':'Guarde o treino','features.f1desc':'Cavalo, modalidade, duração, anotações e sua avaliação sincera em um registro rápido.',
+    'features.f2title':'Conheça cada cavalo','features.f2desc':'Mantenha cuidados, saúde e contexto de treino juntos, sem espalhar tudo entre mensagens e cadernos.',
+    'features.f3title':'Preserve os resultados','features.f3desc':'Salve notas, colocações e comentários dos juízes enquanto os detalhes ainda ajudam.',
+    'features.f4title':'Perceba os padrões','features.f4desc':'Observe semanas e meses para entender o que está mudando, não apenas o que aconteceu hoje.',
+    'features.f5title':'Escolha uma direção','features.f5desc':'Mantenha intenções semanais e metas de competição perto do trabalho que faz tudo avançar.',
+    'features.f6title':'Traga seu treinador','features.f6desc':'Dê ao seu técnico uma visão mais clara do trabalho entre aulas e competições.',
+    'disc.eyebrow':'Do seu jeito de montar','disc.h2':'Um diário para cada modalidade',
+    'disc.desc':'Um registro flexível para pista, trilha, percursos técnicos e tudo que existe entre eles.',
     'disc.d1':'Adestramento','disc.d2':'Salto','disc.d3':'Três dias',
     'disc.d4':'Enduro','disc.d5':'Reining','disc.d6':'Cross-country',
     'disc.d7':'Volteio','disc.d8':'Equitação de trilha','disc.d9':'Western pleasure',
-    'tracker.eyebrow':'Experimente agora','tracker.h2':'Registre um treino em segundos',
-    'tracker.desc':'Preencha os detalhes da sessão e construa seu histórico de treinos.',
-    'tracker.formTitle':'🐴 Nova sessão','tracker.horse':'Nome do cavalo',
+    'tracker.eyebrow':'Coloque no papel','tracker.h2':'Registre enquanto está fresco',
+    'tracker.desc':'Alguns detalhes úteis agora viram uma temporada de contexto depois.',
+    'tracker.formTitle':'Novo treino','tracker.horse':'Nome do cavalo',
     'tracker.discipline':'Modalidade','tracker.select':'Selecione…',
     'tracker.duration':'Duração (min)','tracker.score':'Nota (%)','tracker.date':'Data',
     'tracker.rating':'Avaliação da sessão','tracker.notes':'Observações',
     'tracker.logBtn':'Registrar sessão →','tracker.successMsg':'Sessão registrada!',
     'tracker.successSub':'Seu treino foi adicionado ao seu histórico.',
     'tracker.logAnother':'Registrar outra',
-    'athlete.eyebrow':'Insights de desempenho','athlete.h2':'Área do Atleta',
-    'athlete.desc':'Acompanhe sua evolução — treinos, duração, notas e distribuição por modalidade.',
+    'athlete.eyebrow':'Sua temporada em resumo','athlete.h2':'Um histórico que faz sentido',
+    'athlete.desc':'Acompanhe treinos, tempo, notas e modalidades sem perder a história por trás dos números.',
     'athlete.last30':'Últimos 30 dias','athlete.last90':'Últimos 90 dias',
     'athlete.lastYear':'Último ano','athlete.allTime':'Todo o período',
-    'athlete.lockedTitle':'Seus gráficos de desempenho aguardam',
-    'athlete.lockedSub':'Entre e registre sua primeira sessão para ver sua evolução ao longo do tempo.',
+    'athlete.lockedTitle':'Seu histórico começa com um treino',
+    'athlete.lockedSub':'Entre, faça seu primeiro registro e deixe a temporada crescer a partir daí.',
     'athlete.lockedCta':'Comece gratuitamente',
     'kpi.totalRides':'Total de treinos','kpi.sessions':'sessões',
     'kpi.totalTime':'Tempo total','kpi.avgScore':'Nota média','kpi.avgRating':'Avaliação média',
@@ -140,9 +148,9 @@ const T = {
     'faq.q4':'Posso compartilhar registros com meu treinador?','faq.a4':'Sim. Compartilhe acesso com seu técnico para que ele possa revisar as sessões e deixar feedback.',
     'faq.q5':'Existe um aplicativo móvel?','faq.a5':'O EquiTrack é um aplicativo web progressivo — funciona em qualquer dispositivo e pode ser salvo na tela inicial.',
     'faq.q6':'Meus dados são privados e seguros?','faq.a6':'Todos os dados são criptografados e privados. As senhas são tratadas pelo Supabase — nunca armazenadas em texto simples.',
-    'cta.h2':'Pronto para cavalgar melhor?','cta.desc':'Junte-se a atletas equestres que já usam o EquiTrack para treinar com mais inteligência e competir com confiança.',
-    'cta.btn':'Começar gratuitamente',
-    'footer.privacy':'Privacidade','footer.terms':'Termos','footer.tagline':'Feito para atletas equestres do mundo todo',
+    'cta.h2':'Leve o treino de ontem para a próxima montaria.','cta.desc':'Comece um diário que fica mais útil a cada vez que você volta.',
+    'cta.btn':'Abrir meu diário de equitação',
+    'footer.privacy':'Privacidade','footer.terms':'Termos','footer.tagline':'Feito para quem presta atenção em cada treino',
   }
 };
 
@@ -150,6 +158,7 @@ const T = {
 const $ = id => document.getElementById(id);
 const DOM = {
   modal: $('authModal'), signinLi: $('nav-signin-li'), navUser: $('nav-user'),
+  navMenuToggle: $('nav-menu-toggle'), navLinks: $('nav-links'),
   navName: $('nav-name'), navInitials: $('nav-initials'), dbUserName: $('db-user-name'),
   athleteBtn: $('nav-athlete-btn'), athleteLocked: $('athlete-locked'),
   athleteDash: $('athlete-dashboard'), sessionList: $('sessionList'),
@@ -169,6 +178,40 @@ let authInitialized = false;
 const PALETTE = { forest:'#2D4A3E', tan:'#C9A96E', blue:'#4A7FB5', amber:'#E8943A', green:'#4CAF50' };
 const DISC_COLORS = ['#2D4A3E','#C9A96E','#4A7FB5','#E8943A','#4CAF50','#9B7845','#3D6455','#6B6B6B'];
 const THEME_KEY = 'equitrack-theme';
+const MOBILE_NAV_QUERY = window.matchMedia('(max-width: 768px)');
+
+// ══════════════════════════════════════════════════════════════════
+//  MOBILE NAVIGATION
+// ══════════════════════════════════════════════════════════════════
+function isMobileNavOpen() {
+  return document.body.classList.contains('nav-open');
+}
+
+function syncMobileNav() {
+  const mobile = MOBILE_NAV_QUERY.matches;
+  const open = mobile && isMobileNavOpen();
+  const label = T[currentLang][open ? 'nav.closeMenu' : 'nav.openMenu'];
+
+  DOM.navMenuToggle.setAttribute('aria-expanded', String(open));
+  DOM.navMenuToggle.setAttribute('aria-label', label);
+  DOM.navLinks.toggleAttribute('inert', mobile && !open);
+  DOM.navLinks.setAttribute('aria-hidden', String(mobile && !open));
+}
+
+function setMobileNavOpen(open) {
+  document.body.classList.toggle('nav-open', MOBILE_NAV_QUERY.matches && open);
+  syncMobileNav();
+}
+
+function closeMobileNav() {
+  setMobileNavOpen(false);
+}
+
+DOM.navMenuToggle.addEventListener('click', () => setMobileNavOpen(!isMobileNavOpen()));
+DOM.navLinks.addEventListener('click', event => {
+  if (event.target.closest('a,button')) closeMobileNav();
+});
+MOBILE_NAV_QUERY.addEventListener('change', closeMobileNav);
 
 // ══════════════════════════════════════════════════════════════════
 //  THEME
@@ -272,10 +315,10 @@ function chartBaseOptions(extraY = {}) {
   return {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: { legend: { display: false }, tooltip: { bodyFont: { family: 'DM Sans' }, titleFont: { family: 'DM Sans' } } },
+    plugins: { legend: { display: false }, tooltip: { bodyFont: { family: 'Source Sans 3' }, titleFont: { family: 'Source Sans 3' } } },
     scales: {
-      x: { grid: { display: false }, ticks: { font: { family: 'DM Sans', size: 11 }, maxRotation: 45 } },
-      y: { grid: { color: grid }, ticks: { font: { family: 'DM Sans', size: 11 } }, ...extraY },
+      x: { grid: { display: false }, ticks: { font: { family: 'Source Sans 3', size: 11 }, maxRotation: 45 } },
+      y: { grid: { color: grid }, ticks: { font: { family: 'Source Sans 3', size: 11 } }, ...extraY },
     },
   };
 }
@@ -344,7 +387,7 @@ function renderSessionCharts(chartStore, fs, canvasIds, { positiveRatingOnly = f
     tension: 0.4,
     pointRadius: 4,
     pointBackgroundColor: PALETTE.amber,
-  }, { scales: { ...base.scales, y: { min: 0, max: 5, ticks: { stepSize: 1, font: { family: 'DM Sans', size: 11 } } } } });
+  }, { scales: { ...base.scales, y: { min: 0, max: 5, ticks: { stepSize: 1, font: { family: 'Source Sans 3', size: 11 } } } } });
 
   const discKey = sKey('disc');
   if (chartStore[discKey]) chartStore[discKey].destroy();
@@ -361,7 +404,7 @@ function renderSessionCharts(chartStore, fs, canvasIds, { positiveRatingOnly = f
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { position: 'right', labels: { font: { family: 'DM Sans', size: 12 }, boxWidth: 12 } } },
+      plugins: { legend: { position: 'right', labels: { font: { family: 'Source Sans 3', size: 12 }, boxWidth: 12 } } },
     },
   });
 }
@@ -471,7 +514,11 @@ function openModal(tab) {
 }
 function closeModal() { DOM.modal.classList.remove('open'); document.body.style.overflow = ''; }
 DOM.modal.addEventListener('click', e => { if (e.target === DOM.modal) closeModal(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  closeModal();
+  closeMobileNav();
+});
 
 function switchTab(tab) {
   ['signin','signup'].forEach(id => {
@@ -792,7 +839,7 @@ async function loadAthletes() {
   }
 
   if (!query?.length) {
-    grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">👥</div><div class="empty-state-msg">No athletes found</div><div class="empty-state-sub">Athletes will appear here once assigned in Supabase.</div></div>';
+    grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon" aria-hidden="true">—</div><div class="empty-state-msg">No athletes found</div><div class="empty-state-sub">Athletes will appear here once assigned in Supabase.</div></div>';
     return;
   }
 
@@ -1056,7 +1103,12 @@ function applyTranslations() {
     const v = t[el.dataset.i18nHtml];
     if (v !== undefined) el.innerHTML = v;
   });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+    const v = t[el.dataset.i18nAriaLabel];
+    if (v !== undefined) el.setAttribute('aria-label', v);
+  });
   syncThemeToggles(getTheme());
+  syncMobileNav();
 }
 
 window.addEventListener('load', () => {
